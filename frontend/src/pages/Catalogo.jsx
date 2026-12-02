@@ -13,6 +13,7 @@ function Catalogo(){
     const [products, setProducts] = useState([]);
     const [busca, setBusca] = useState("");
     const [filtro, setFiltro] = useState("Todos");
+    const [carregando, setCarregando] = useState(true);
 
     useEffect(() => {
         async function carregarProdutos() {
@@ -24,13 +25,15 @@ function Catalogo(){
                 const data = await response.json();
 
                 if(data.body.length === 0){
-                    toast.info("Não há produtos noo catálogo!");
+                    toast.info("Não há produtos no catálogo!");
                 }
 
                 setProducts(data.body);
             
             }catch(error){
                 toast.error("Erro ao carregar os produtos!");
+            }finally{
+                setCarregando(false);
             }
         }
 
@@ -92,7 +95,11 @@ function Catalogo(){
 
             <div className="catalogo-produtos">
                 {
-                    produtosFiltrados.length > 0 ? (
+                    carregando ? (
+                        <div className="msg-nao-encontrado">
+                            <p>Carregando produtos...</p>
+                        </div>
+                    ) : produtosFiltrados.length > 0 ? (
                         produtosFiltrados.map((product) => (
                             <CardItem 
                                 key={product.id}
@@ -101,13 +108,12 @@ function Catalogo(){
                         ))
                     ) : (
                         <div className="msg-nao-encontrado">
-                            <p>Nenhum produto encontrado!</p>
-                        </div>
-                    )
+                            <p>Nenhum produto encontrado.</p>
+                        </div>  
+                    ) 
                 }
             </div>
         </div>
     );
 }
-
 export default Catalogo;

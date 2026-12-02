@@ -7,16 +7,22 @@ import { Duration } from "aws-cdk-lib";
 
 interface EspacoFitnessMicroserviceProps {
     productTable: ITable;
+    basketTable: ITable;
+    orderTable: ITable;
 }
 
 // FUNÇÕES PARA OS MICROSERVIÇOS, CADA UMA SÓ CONHECE A PRÓPRIA TABELA
 export class EspacoFitnessMicroservice extends Construct {
     public readonly productMicroservice: NodejsFunction;
+    public readonly basketMicroservice: NodejsFunction;
+    public readonly orderMicroservice: NodejsFunction;
 
     constructor(scope: Construct, id: string, props: EspacoFitnessMicroserviceProps) {
         super(scope, id);
 
         this.productMicroservice = this.createProductFunction(props.productTable);
+        this.basketMicroservice = this.createBasketFunction(props.basketTable);
+        this.orderMicroservice = this.createOrderingFunction(props.orderTable);
     }
 
     // TODAS AS FUNÇÕES UTILIZAM ESSAS PROPRIEDADES COMUNS (NODE 22, TEMPO LIMITE E O EMPACOTAMENTO)
@@ -40,5 +46,35 @@ export class EspacoFitnessMicroservice extends Construct {
 
         productTable.grantReadData(productFunction);
         return productFunction;
+    }
+
+    private createBasketFunction(basketTable: ITable): NodejsFunction{
+
+        const basketFunction = new NodejsFunction(this, "basketFunction", {
+            ...this.commonProps(),
+            entry: join(__dirname, '..', 'src', 'basket', 'index.js'),
+            environment: {
+                DYNAMODB_TABLE: basketTable.tableName,
+                EVENT_SOURCE: 'com.espacofitness.basket.checkoutbasket',
+                EVENT_DETAILTYPE: 'CheckoutBasket',
+                EVENT_BUSNAME: 'EspacoFitnessEventBus',
+            },
+        });
+        basketTable.grantReadWriteData(basketFunction);
+
+        return basketFunction;
+    }
+
+    private createOrderingFunction(orderTable: ITable): NodejsFunction{
+
+        const orderingFunction = new NodejsFunction(this, "orderingLambdaFunction", {
+            ...this.commonProps(),
+            entry: join(__dirname, '..', 'src', 'ordering', 'index.js'),
+            environment: {
+                DYNAMODB_TABLE: orderTable.tableName,
+            },
+        });
+        orderTable.grantReadWriteData(orderingFunction);
+        return orderingFunction;
     }
 }

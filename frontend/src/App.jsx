@@ -22,14 +22,14 @@ function App(){
         <Route path="/como-fiz" element={<ComoFiz />} />
       </Routes>
       
-      <ToastContainer>
+      <ToastContainer
         position="top-center"
         autoClose={2000}
         hideProgressBar={false}
         closeOnClick
         pauseOnFocusLoss
         pauseOnHover
-      </ToastContainer>
+      />
     </>
   );
 };
