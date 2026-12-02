@@ -17,9 +17,12 @@ export class InfraStack extends cdk.Stack {
     const microservices = new EspacoFitnessMicroservice(this, "Microservices", {
       productTable: database.productTable,
       basketTable: database.basketTable,
+      orderTable: database.orderTable,
     });
 
-    const queue = new EspacoFitnessQueue(this, "Queue");
+    const queue = new EspacoFitnessQueue(this, "Queue", {
+      consumer: microservices.orderMicroservice,
+    });
 
     new EspacoFitnessApiGateway(this, "ApiGateway", {
       productMicroservice: microservices.productMicroservice,

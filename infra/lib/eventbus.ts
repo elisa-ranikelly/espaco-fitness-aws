@@ -24,7 +24,7 @@ export class EspacoFitnessEventBus extends Construct {
         enabled: true,
         description: "Quando o carrinho publica CheckoutBasket, entrega na fila de pedidos ",
         eventPattern: {
-            source: ["com.espacofitness.basket.checkout"],
+            source: ["com.espacofitness.basket.checkoutbasket"],
             detailType: ["CheckoutBasket"],
         },
         ruleName: "CheckoutBasketRule",

@@ -6,7 +6,7 @@ import "../estilos/compraFinalizada.css";
 function CompraRealizada(){
 
     const location = useLocation();
-    const produtosSelecionados = location.state.produtosSelecionados;
+    const {produtosSelecionados = [], totalPrice} = location.state || {};
 
     return(
         <div className="compra-finalizada-container">
@@ -20,12 +20,14 @@ function CompraRealizada(){
             <div className="catalogo-titulo">
                 <h1>COMPRA FINALIZADA</h1>
                 <p>Confira os detalhes da sua compra</p>
+                <p>Pedido recebido! Estamos processando a sua compra.</p>
+                {totalPrice !== undefined && <p>Total do pedido: R$ {Number(totalPrice).toFixed(2)}</p>}
             </div>
 
             <div className="lista-produtos">
                 {produtosSelecionados.map(produto => {
                     return (
-                        <div className="informacoes">
+                        <div className="informacoes" key={produto.id + produto.tamanho}>
                             <h2>{produto.titulo}</h2>
                             <p>Tamanho: {produto.tamanho}</p>
                             <p>Quantidade: {produto.quantidade}</p>
