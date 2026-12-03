@@ -131,7 +131,7 @@
         <mxCell id="t088crPnfa1ahmsZ_5dz-17" parent="1" style="aspect=fixed;html=1;align=center;shadow=0;dashed=0;fillColor=#FF6A00;strokeColor=none;shape=mxgraph.alibaba_cloud.eventbridge;rounded=1;roundedPerimeter=1;" value="" vertex="1">
           <mxGeometry height="78" width="78" x="275.39" y="1139" as="geometry" />
         </mxCell>
-        <mxCell id="9hz8sIyQ6OB6Xe12s8DX-42" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#CC0066;" value="&lt;b&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;Processamento assíncrono (orientado a eventos&lt;/font&gt;&lt;/b&gt;" vertex="1">
+        <mxCell id="9hz8sIyQ6OB6Xe12s8DX-42" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#CC0066;" value="&lt;b&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;Processamento assíncrono (orientado a eventos)&lt;/font&gt;&lt;/b&gt;" vertex="1">
           <mxGeometry height="30" width="480" x="355.39" y="1080" as="geometry" />
         </mxCell>
         <mxCell id="9hz8sIyQ6OB6Xe12s8DX-44" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=1;fontSize=20;fontFamily=Garamond;roundedPerimeter=1;" value="EventBridge&lt;br&gt;EspacoFitnessEventBus" vertex="1">
@@ -202,7 +202,7 @@
         <mxCell id="9hz8sIyQ6OB6Xe12s8DX-65" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#808080;" value="Falhou três vezes" vertex="1">
           <mxGeometry height="20" width="124.61" x="510" y="1330" as="geometry" />
         </mxCell>
-        <mxCell id="7ZOU5qoaM0-xthpCLf02-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 25px;&quot; face=&quot;Garamond&quot;&gt;AWS Cloud us-east-1 (Infraestutura da EspacoFitness criada com AWS CDK)&lt;/font&gt;" vertex="1">
+        <mxCell id="7ZOU5qoaM0-xthpCLf02-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 25px;&quot; face=&quot;Garamond&quot;&gt;AWS Cloud us-east-1 (Infraestrutura da EspacoFitness criada com AWS CDK)&lt;/font&gt;" vertex="1">
           <mxGeometry height="93.57" width="894.98" x="-360" y="-130" as="geometry" />
         </mxCell>
         <mxCell id="7ZOU5qoaM0-xthpCLf02-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=#82b366;fillColor=#d5e8d4;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Legenda&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;Linha cheia -&amp;gt; Fluxo síncrono&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;Linha tracejada rosa -&amp;gt; Fluxo assíncrono por eventos&lt;/font&gt;&lt;/div&gt;" vertex="1">
