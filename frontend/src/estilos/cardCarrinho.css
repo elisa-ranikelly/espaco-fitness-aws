@@ -1,121 +1,117 @@
 @charset "UTF-8";
 
 .card-carrinho{
+    position: relative;
     display: flex;
-    margin: 30px;
-    border: 2px solid var(--cor-borda);
-    border-radius: 10px;
-    box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.100);
-    width: 500px;
-    min-height: 200px;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 20px 16px 16px;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
 }
 
 .checkbox-carrinho{
-    margin-left: 10px;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    accent-color: var(--cor-roxo);
+    cursor: pointer;
 }
 
 .card-carrinho img{
-    height: 200px;
-    padding: 10px 0;
-    width: 180px;
-    object-fit: contain;
+    width: 110px;
+    aspect-ratio: 3 / 4;
+    flex-shrink: 0;
+    object-fit: cover;
+    object-position: center 20%;
+    border-radius: var(--raio-sm);
 }
 
 .info-carrinho{
+    flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    margin-left: 30px;
+    gap: 4px;
 }
 
 .info-carrinho h2{
-    color: var(--cor-roxo-escuro);
-    font-size: 1em;
-    margin-bottom: 10px;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--cor-tinta);
 }
 
 .info-carrinho p{
     margin: 0;
-    margin-bottom: 10px;
-    font-size: 0.8em;
-    color: var(--cor-texto);
+    font-size: 0.85rem;
+    color: var(--cor-texto-suave);
 }
 
-.card-carrinho-quantidade{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 30px;
+.info-carrinho .preco-carrinho{
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--cor-roxo);
 }
 
-.btn-quantidade {
-    display: flex;
+.btn-quantidade{
+    display: inline-flex;
     align-items: center;
-    gap: 0;
+    width: fit-content;
+    margin-top: 8px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 999px;
+    overflow: hidden;
 }
 
 .btn-menos, .btn-mais{
-    width: 23px;
-    height: 23px;
-    border: 1px solid var(--cor-roxo-escuro);
-    border-radius: 3px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
     color: var(--cor-roxo-escuro);
-    cursor: pointer;
-    font-size: 1em;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
-.remover-carrinho{
-    width: 200px;
-    margin-top: 10px;
-}
-
-button.btn-remover {
-    padding: 10px;
-    border: 1px solid rgb(138, 39, 39);
-    border-radius: 5px;
-    background-color: var(--cor-fundo);
-    color: rgb(138, 39, 39);
-    font-size: 0.7em;
+    font-size: 1.1rem;
+    font-weight: 700;
     cursor: pointer;
 }
 
-button.btn-remover:hover{
-    background-color: rgb(138, 39, 39);
-    border: 1px solid var(--cor-texto-claro);
-    color: var(--cor-texto-claro);
+.btn-menos:hover, .btn-mais:hover{ background: var(--cor-fundo-secundario); }
+
+.btn-quantidade .p-quantidade{
+    min-width: 30px;
+    margin: 0;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--cor-tinta);
 }
 
-@media (max-width: 600px) {
+.remover-carrinho{ margin-top: 10px; }
 
-    .card-carrinho{
-        margin: 20px;
-        width: 300px;
-        min-height: 200px;
+button.btn-remover{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--cor-erro);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+}
 
-        display: flex;
-        align-items: center;
+button.btn-remover:hover{ text-decoration: underline; }
+
+@media (max-width: 600px){
+    .card-carrinho{ 
+        gap: 12px; 
+        padding: 12px; 
     }
-
-    .card-carrinho img{
-        height: 130px;
-        width: 150px;
+    .card-carrinho img{ 
+        width: 80px; 
     }
-
-    .info-carrinho h2{
-        font-size: 0.7em;
-    }
-
-    .info-carrinho p{
-        font-size: 0.6em;
-    }
-
-    .remover-carrinho{
-        width: 150px;
-    }
-
-    button.btn-remover {
-        font-size: 0.6em;
+    .info-carrinho h2{ 
+        font-size: 0.9rem; 
     }
 }

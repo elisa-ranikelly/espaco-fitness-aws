@@ -5,10 +5,10 @@ function BarraPesquisa( {busca, setBusca}){
 
     return(
         <div className="barra-pesquisa">
-            <FaSearch className="barra-pesquisa-icone" />
+            <FaSearch className="barra-pesquisa-icone" aria-hidden="true" />
             <input 
-                type="text"
-                placeholder="Buscar na espaço fitness"
+                type="search"
+                placeholder="Buscar produtos"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
             />

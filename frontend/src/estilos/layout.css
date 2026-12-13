@@ -1,0 +1,50 @@
+@charset "UTF-8";
+
+.app-layout{
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-conteudo{ flex: 1; }
+
+.pagina-titulo{
+    padding: 48px 0 8px;
+}
+
+.pagina-titulo h1{
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--cor-tinta);
+}
+
+.pagina-titulo p{
+    margin: 8px 0 0;
+    color: var(--cor-texto-suave);
+    font-size: 0.95rem;
+}
+
+.pagina{
+    padding-bottom: 80px;
+}
+
+.msg-nao-encontrado{
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--cor-texto-suave);
+}
+
+@media (max-width: 600px){
+    .pagina-titulo{ 
+        padding-top: 32px; 
+        padding-left: 16px;
+    }
+    .pagina{ 
+        padding-bottom: 56px; 
+    }
+}

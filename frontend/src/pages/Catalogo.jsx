@@ -1,12 +1,17 @@
 import BarraPesquisa from "../componentes/BarraPesquisa";
-import Cabecalho from "../componentes/Cabecalho";
-import { FiShoppingCart  } from "react-icons/fi";
 import "../estilos/catalogo.css";
-import { Link } from "react-router-dom";
 import CardItem from "../componentes/CardItem";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { toast } from "react-toastify";
 import { PRODUCT_API_URL } from "../config";
+import HeroCatalogo from "../componentes/HeroCatalogo";
+import Paginacao from "../componentes/Paginacao";
+
+const PRODUTOS_POR_PAGINA = 8;
+
+function semAcento(texto){
+    return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
 
 function Catalogo(){
 
@@ -14,6 +19,10 @@ function Catalogo(){
     const [busca, setBusca] = useState("");
     const [filtro, setFiltro] = useState("Todos");
     const [carregando, setCarregando] = useState(true);
+    const [pagina, setPagina] = useState(1);
+    const [ordem, setOrdem] = useState("relevancia");
+
+    const colecaoRef = useRef(null);
 
     useEffect(() => {
         async function carregarProdutos() {
@@ -29,7 +38,6 @@ function Catalogo(){
                 }
 
                 setProducts(data.body);
-            
             }catch(error){
                 toast.error("Erro ao carregar os produtos!");
             }finally{
@@ -42,78 +50,110 @@ function Catalogo(){
 
     const categorias = [...new Set(products.map(product => product.categoria))];
 
-    const produtosFiltrados = products.filter((product) => {
-        const matchBusca = product.titulo
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .includes(busca
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .toLowerCase());
+    const produtosFiltrados = useMemo(() => {
+        const lista = products.filter((product) => {
+            const matchBusca = semAcento(product.titulo).includes(semAcento(busca));
+            const matchFiltro = filtro === "Todos" || product.categoria === filtro;
+            return matchBusca && matchFiltro;
+        });
 
-        const matchFiltro = filtro === "Todos" 
-            ? true 
-            : product.categoria === filtro;
+        if(ordem === "menor") return [...lista].sort((a, b) => a.preco - b.preco);
+        if(ordem === "maior") return [...lista].sort((a, b) => b.preco - a.preco);
+        return lista;
+    }, [products, busca, filtro, ordem]);
 
-        return matchBusca && matchFiltro;
+    // PAGINAÇÃO
+    const totalPaginas = Math.max(1, Math.ceil(produtosFiltrados.length / PRODUTOS_POR_PAGINA));
+    const paginaAtual = Math.min(pagina, totalPaginas);
+    const inicio = (paginaAtual - 1) * PRODUTOS_POR_PAGINA;
+    const produtosDaPagina = produtosFiltrados.slice(inicio, inicio + PRODUTOS_POR_PAGINA);
 
-    });
+    function rolarParaColecao(){
+        colecaoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // SEMPRE QUE O FILTRO MUDAR VAI PARA A PÁGINA 1
+    function mudarBusca(valor){ setBusca(valor); setPagina(1); }
+    function mudarFiltro(valor){ setFiltro(valor); setPagina(1); }
+    function mudarOrdem(valor){ setOrdem(valor); setPagina(1); }
+
+    function irParaPagina(numero){
+        setPagina(numero);
+        rolarParaColecao();
+    }
 
     return(
-        <div className="container-catalogo">
-            
-            <div className="cabecalho-catalogo">
-                <Cabecalho />
-                <Link to="/carrinho" className="link-carrinho"><FiShoppingCart className="icone-carrinho"/> Carrinho 
-                </Link>
-            </div>
+        <>
+            <HeroCatalogo aoVerColecao={rolarParaColecao} />
 
-            <div className="catalogo-titulo">
-                <h1>CATÁLOGO DE PRODUTOS</h1>
-            </div>
+            <section className="colecao container" ref={colecaoRef} id="colecao">
 
-            <div className="busca">
-                <BarraPesquisa 
-                    busca={busca}
-                    setBusca={setBusca}
-                />
-
-                <div className="filtro">
-                    <select 
-                        value={filtro}
-                        onChange={(e) => setFiltro(e.target.value)}
-                    >
-                            <option value="Todos">Todos</option>
-
-                            {categorias.map(categoria => (
-                                <option key={categoria} value={categoria}>{categoria}</option>
-                            ))}
-                    </select>
+                <div className="colecao-topo">
+                    <h2>Nossa coleção</h2>
                 </div>
-            </div>
 
-            <div className="catalogo-produtos">
-                {
-                    carregando ? (
-                        <div className="msg-nao-encontrado">
-                            <p>Carregando produtos...</p>
-                        </div>
-                    ) : produtosFiltrados.length > 0 ? (
-                        produtosFiltrados.map((product) => (
-                            <CardItem 
-                                key={product.id}
-                                product={product}
-                            />
-                        ))
-                    ) : (
-                        <div className="msg-nao-encontrado">
-                            <p>Nenhum produto encontrado.</p>
-                        </div>  
-                    ) 
-                }
-            </div>
-        </div>
+                <div className="catalogo-ferramentas">
+                    <BarraPesquisa busca={busca} setBusca={mudarBusca} />
+
+                    <div className="ordenacao">
+                        <select
+                            value={ordem}
+                            onChange={(e) => mudarOrdem(e.target.value)}
+                            aria-label="Ordenar produtos"
+                        >
+                            <option value="relevancia">Ordenar: Preço</option>
+                            <option value="menor">Menor preço</option>
+                            <option value="maior">Maior preço</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div className="chips-categorias" role="group" aria-label="Categorias">
+                    {["Todos", ...categorias].map(categoria => (
+                        <button
+                            type="button"
+                            key={categoria}
+                            className={`chip ${filtro === categoria ? "ativo" : ""}`}
+                            onClick={() => mudarFiltro(categoria)}
+                            aria-pressed={filtro === categoria}
+                        >
+                            {categoria}
+                        </button>
+                    ))}
+                </div>
+
+                <div className="catalogo-produtos">
+                    {
+                        carregando ? (
+                            Array.from({ length: PRODUTOS_POR_PAGINA }, (_, i) => (
+                                <div className="card-esqueleto" key={i} aria-hidden="true">
+                                    <div className="bloco bloco-img" />
+                                    <div className="bloco bloco-linha" />
+                                    <div className="bloco bloco-linha curta" />
+                                </div>
+                            ))
+                        ) : produtosDaPagina.length > 0 ? (
+                            produtosDaPagina.map((product) => (
+                                <CardItem key={product.id} product={product} />
+                            ))
+                        ) : (
+                            <div className="msg-nao-encontrado">
+                                <p>Nenhum produto encontrado.</p>
+                            </div>
+                        )
+                    }
+                </div>
+
+                {!carregando && (
+                    <Paginacao
+                        paginaAtual={paginaAtual}
+                        totalPaginas={totalPaginas}
+                        aoMudar={irParaPagina}
+                    />
+                )}
+            </section>
+        </>
     );
 }
+
 export default Catalogo;

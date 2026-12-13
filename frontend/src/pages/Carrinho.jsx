@@ -1,4 +1,3 @@
-import Cabecalho from "../componentes/Cabecalho";
 import "../estilos/carrinho.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useContext, useState } from "react";
@@ -7,6 +6,7 @@ import CardCarrinho from "../componentes/CardCarrinho";
 import { toast } from "react-toastify";
 import { BASKET_API_URL } from "../config";
 import { obterUserName } from "../usuario";
+import { formatarPreco } from "../utils/formatar";
 
 function Carrinho(){
 
@@ -34,7 +34,7 @@ function Carrinho(){
         try{
             const userName = obterUserName();
 
-            //SALA NO SERVIDOR SÓ OS ITENS SELECIONADOS PARA COMPRA
+            //SALVA NO SERVIDOR SÓ OS ITENS SELECIONADOS PARA COMPRA
             const salvar = await fetch(`${BASKET_API_URL}/basket`, {
                 method: "POST",
                 headers: {
@@ -82,18 +82,12 @@ function Carrinho(){
     return (
         <div className="carrinho-container">
 
-            <div className="cabecalho-catalogo">
-                <Cabecalho />
-                <Link to="/catalogo" className="link-carrinho">Catálogo 
-                </Link>
-            </div>
-
-            <div className="catalogo-titulo">
-                <h1>CARRINHO</h1>
+            <div className="pagina-titulo container">
+                <h1>Carrinho</h1>
                 <p>Confira os itens adicionados e finalize sua compra</p>
             </div>
 
-            <div className="conteudo-carrinho">
+            <div className="conteudo-carrinho container">
 
                 <div className="lista-carrinho">
                     {carrinho.map(produto => {
@@ -108,14 +102,15 @@ function Carrinho(){
                 {carrinho.length > 0 ? (
                     <div className="detalhes-compra">
                         <h1>Resumo do Pedido</h1>
-                        <p>Total de itens: {quantProdutos}</p>
-                        <p>Total: R$ {total.toFixed(2)}</p>
+                        <p><span>Itens selecionados</span><span>{quantProdutos}</span></p>
+                        <p className="linha-total"><span>Total</span><span>{formatarPreco(total)}</span></p>
 
                         <button className="btn-finalizar" onClick={finalizarCompra}>{compra ? "Finalizando..." : "Finalizar Compra"}</button>
                     </div>
                 ) : (
                     <div className="msg-carrinho-vazio">
-                        <p className="msg-nao-encontrado">Seu carrinho está vazio.</p>
+                        <p>Seu carrinho está vazio.</p>
+                        <Link to="/" className="btn btn-primario">Ver coleção</Link>
                     </div>
             )}
             </div>

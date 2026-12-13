@@ -1,0 +1,60 @@
+@charset "UTF-8";
+
+.paginacao{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 56px;
+}
+
+.pag-numero,
+.pag-seta{
+    min-width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--cor-borda);
+    border-radius: 50%;
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transicao), color var(--transicao), border-color var(--transicao);
+}
+
+.pag-numero:hover,
+.pag-seta:hover:not(:disabled){
+    border-color: var(--cor-roxo);
+    color: var(--cor-roxo);
+}
+
+.pag-numero.ativa{
+    background: var(--cor-roxo);
+    border-color: var(--cor-roxo);
+    color: var(--cor-texto-claro);
+}
+
+.pag-seta:disabled{
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pag-reticencias{
+    width: 24px;
+    text-align: center;
+    color: var(--cor-texto-suave);
+}
+
+@media (max-width: 480px){
+    .paginacao{ 
+        gap: 5px; 
+    }
+    .pag-numero, .pag-seta{ 
+        min-width: 36px; 
+        height: 36px; 
+        font-size: 0.8rem; 
+    }
+}

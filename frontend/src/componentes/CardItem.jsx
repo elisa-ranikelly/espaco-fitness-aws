@@ -1,17 +1,27 @@
 import { Link } from "react-router-dom";
 import "../estilos/cardItem.css";
+import { formatarPreco, urlImagem } from "../utils/formatar";
 
 function CardItem({ product}){
     return(
-        <Link to={`/detalhes-produto/${product.id}`} className="link-detalhes-produto">
-            <div className="card-itens">
+        <Link to={`/detalhes-produto/${product.id}`} className="card-itens">
+            <div className="card-imagem">
             
-                <img src={`${import.meta.env.BASE_URL}${product.imagem.replace(/^\//, "")}`} alt={product.titulo} className="img-produto"/>
-                <div className="info-catalogo">
-                    <h2>{product.titulo}</h2>
-                    <p>Cor: {product.cor}</p>
-                    <p><strong>R${product.preco.toFixed(2)}</strong></p>
-                </div>
+                <img
+                    src={urlImagem(product.imagem)}
+                    alt={product.titulo}
+                    className="img-produto"
+                    width="600"
+                    height="800"
+                    loading="lazy"
+                />
+
+            </div>
+
+            <div className="info-catalogo">
+                <h2>{product.titulo}</h2>
+                <p className="card-cor">{product.cor}</p>
+                <p className="card-preco">{formatarPreco(product.preco)}</p>
             </div>
         </Link>
     );
