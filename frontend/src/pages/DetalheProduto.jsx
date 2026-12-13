@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import Cabecalho from "../componentes/Cabecalho";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { FiShoppingCart  } from "react-icons/fi";
@@ -7,6 +6,7 @@ import "../estilos/detalheProduto.css";
 import { useContext } from "react";
 import CarrinhoContext from "../context/CarrinhoContext";
 import { PRODUCT_API_URL } from "../config";
+import { formatarPreco, urlImagem } from "../utils/formatar";
 
 function DetalheProduto(){
 
@@ -149,33 +149,29 @@ function DetalheProduto(){
     return(
         <div className="detalhe-produto-container">
 
-            <div className="cabecalho-catalogo">
-                <Cabecalho />
-                <Link to="/catalogo" className="link-carrinho">
-                Catálogo</Link>
-            </div>
+            <nav className="breadcrumb container" aria-label="Você está em">
+                <Link to="/">Catálogo</Link>
+                <span>/</span>
+                <span>{produtoSelecionado.categoria}</span>
+            </nav>
 
-            <div className="catalogo-titulo">
-                <h1>DETALHES DO PRODUTO</h1>
-            </div>
-
-            <div className="detalhe-produto">
+            <div className="detalhe-produto container">
 
                 <div className="img-detalhe">
-                    <img src={`${import.meta.env.BASE_URL}${produtoSelecionado.imagem.replace(/^\//, "")}`} alt={produtoSelecionado.titulo} />
+                    <img src={urlImagem(produtoSelecionado.imagem)} alt={produtoSelecionado.titulo} />
                 </div>
 
                 <div className="info-detalhes">
                     <h1>{produtoSelecionado.titulo}</h1>
-                    <h2>R${produtoSelecionado.preco}</h2>
+                    <h2>{formatarPreco(produtoSelecionado.preco)}</h2>
 
                     <div className="info-item">
-                        <p><strong>Cor:</strong></p>
+                        <p className="rotulo">Cor</p>
                         <p>{produtoSelecionado.cor}</p>
                     </div>
 
                     <div className="info-item">
-                        <p><strong>Tamanho:</strong></p>
+                        <p className="rotulo">Tamanho</p>
                         
                         <div className="tamanhos">
 
@@ -191,20 +187,20 @@ function DetalheProduto(){
                                 
                             })}
                         </div>
-                        <p className="p-especial">Guia de tamanhos</p>
+                        
                     </div>
 
                     <div className="info-item">
-                        <p><strong>Descrição:</strong></p>
+                        <p className="rotulo">Descrição</p>
                         <p className="descricao">{produtoSelecionado.descricao}</p>
                     </div>
 
                     <div className="quant-btn-adicionar">
                         <div className="quantidade">
 
-                            <button onClick={diminuirQuantidade}>-</button>
+                            <button type="button" onClick={diminuirQuantidade} aria-label="Diminuir quantidade">-</button>
                             <p className="p-quantidade">{quantidade}</p>
-                            <button onClick={aumentarQuantidade}>+</button>
+                            <button type="button" onClick={aumentarQuantidade} aria-label="Aumentar quantidade">+</button>
 
                         </div>
 

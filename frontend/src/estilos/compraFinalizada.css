@@ -1,78 +1,74 @@
 @charset "UTF-8";
 
-.compra-finalizada-container{
-    min-height: 100vh;
-    background-color: var(--cor-fundo);
+.compra-finalizada-container{ 
+    padding-bottom: 96px; 
 }
 
+.confirmacao{
+    padding-top: 64px;
+    text-align: center;
+}
+
+.confirmacao-icone{
+    font-size: 4rem;
+    color: var(--cor-sucesso);
+}
+
+.confirmacao h1{
+    margin: 12px 0 8px;
+    font-family: var(--fonte-titulo);
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--cor-tinta);
+}
+
+.confirmacao p{
+    margin: 0 0 6px;
+    color: var(--cor-texto-suave);
+}
+
+.confirmacao-total strong{ color: var(--cor-roxo); }
+
 .lista-produtos{
-    width: 80%;
-    max-width: 700px;
-    margin: 30px auto;
-    border: 2px solid var(--cor-borda);
-    border-radius: 10px;
+    width: calc(100% - 48px);
+    max-width: 680px;
+    margin: 36px auto;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
     overflow: hidden;
-    
 }
 
 .informacoes{
-    margin: 30px;
-    border-bottom: 2px solid var(--cor-borda);
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--cor-borda);
+}
 
+.informacoes:last-child{ 
+    border-bottom: none; 
 }
 
 .informacoes h2{
-    font-size: 1em;
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--cor-tinta);
 }
 
 .informacoes p{
-    font-size: 0.9em;
+    margin: 0 0 4px;
+    font-size: 0.88rem;
+    color: var(--cor-texto-suave);
+}
+
+.informacoes .informacoes-total{
+    margin-top: 8px;
+    font-weight: 700;
+    color: var(--cor-tinta);
 }
 
 .link-voltar-loja{
     display: flex;
-    align-items: center;
     justify-content: center;
-
-}
-
-.link-voltar-loja a{
-    text-decoration: none;
-    font-size: 0.9em;
-
-    background-color: var(--cor-roxo-escuro);
-    width: 150px;
-    height: 40px;
-
-    color: var(--cor-texto-claro);
-    border-radius: 8px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center
-}
-
-@media (max-width: 600px){
-    .lista-produtos{
-        width: 70%;
-        max-width: 600px;
-    }
-
-
-    .informacoes h2{
-        font-size: 0.9em;
-    }
-
-    .informacoes p{
-        font-size: 0.7em;
-    }
-
-    .link-voltar-loja a{
-        font-size: 0.8em;
-
-        background-color: var(--cor-roxo-escuro);
-        width: 140px;
-        height: 40px;
-    }
-
 }

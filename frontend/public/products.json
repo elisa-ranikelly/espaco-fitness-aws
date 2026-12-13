@@ -134,6 +134,159 @@
                 "GG": 300
             },
             "imagem": "/roupas-catalogo/regata-preta.jpg"
+        },
+
+        {
+            "id": 9,
+            "titulo": "Conjunto top manga longa + short",
+            "categoria": "Conjuntos",
+            "preco": 99.99,
+            "cor": "Roxo",
+            "descricao": "Conjunto roxo com top manga longa e short empina bumbum.",
+            "tamanhos": ["P", "M", "G", "GG"],
+            "quantidade": {
+                "P": 300,
+                "M": 300,
+                "G": 300,
+                "GG": 300
+            },
+            "imagem": "/roupas-catalogo/conjunto-roxo.jpg"
+        },
+
+        {
+            "id": 10,
+            "titulo": "Conjunto top + calça",
+            "categoria": "Conjuntos",
+            "preco": 149.99,
+            "cor": "Marrom",
+            "descricao": "Conjunto marrom com top e calça gramatura 320.",
+            "tamanhos": ["P", "M", "G", "GG"],
+            "quantidade": {
+                "P": 300,
+                "M": 300,
+                "G": 300,
+                "GG": 300
+            },
+            "imagem": "/roupas-catalogo/conjunto-calca-marrom.jpg"
+        },
+
+        {
+            "id": 11,
+            "titulo": "Conjunto top  + calça",
+            "categoria": "Conjuntos",
+            "preco": 189.99,
+            "cor": "Off white",
+            "descricao": "Conjunto off white com top com detalhe na manga e calça.",
+            "tamanhos": ["P", "M", "G", "GG"],
+            "quantidade": {
+                "P": 300,
+                "M": 300,
+                "G": 300,
+                "GG": 300
+            },
+            "imagem": "/roupas-catalogo/conjunto-calca-off.jpg"
+        },
+
+        {
+            "id": 12,
+            "titulo": "Conjunto top + short",
+            "categoria": "Conjuntos",
+            "preco": 79.99,
+            "cor": "Nude",
+            "descricao": "Conjunto nude com top e short.",
+            "tamanhos": ["P", "M", "G", "GG"],
+            "quantidade": {
+                "P": 300,
+                "M": 300,
+                "G": 300,
+                "GG": 300
+            },
+            "imagem": "/roupas-catalogo/conjunto-nude.jpg"
+        },
+
+        {
+            "id": 13,
+            "titulo": "Conjunto top + short",
+            "categoria": "Conjuntos",
+            "preco": 129.99,
+            "cor": "Off white",
+            "descricao": "Conjunto off white com top com detalhes nas costas e short.",
+            "tamanhos": ["P", "M", "G", "GG"],
+            "quantidade": {
+                "P": 300,
+                "M": 300,
+                "G": 300,
+                "GG": 300
+            },
+            "imagem": "/roupas-catalogo/conjunto-off-white.jpg"
+        },
+
+        {
+            "id": 14,
+            "titulo": "Conjunto top + calça",
+            "categoria": "Conjuntos",
+            "preco": 99.99,
+            "cor": "Roxo",
+            "descricao": "Conjunto roxo com top de alça e calça com detalhe de empina bumbum.",
+            "tamanhos": ["P", "M", "G", "GG"],
+            "quantidade": {
+                "P": 300,
+                "M": 300,
+                "G": 300,
+                "GG": 300
+            },
+            "imagem": "/roupas-catalogo/conjunto-top-calca-roxo.jpg"
+        },
+
+        {
+            "id": 15,
+            "titulo": "Conjunto top + calça",
+            "categoria": "Conjuntos",
+            "preco": 189.99,
+            "cor": "Rosa claro",
+            "descricao": "Conjunto rosa claro com top e calça gramatura 320.",
+            "tamanhos": ["P", "M", "G", "GG"],
+            "quantidade": {
+                "P": 300,
+                "M": 300,
+                "G": 300,
+                "GG": 300
+            },
+            "imagem": "/roupas-catalogo/conjunto-top-calca-rosa.jpg"
+        },
+
+        {
+            "id": 16,
+            "titulo": "Conjunto top + short",
+            "categoria": "Conjuntos",
+            "preco": 79.99,
+            "cor": "Verde claro",
+            "descricao": "Conjunto verde claro com top e short gramatura 320 de alta compressão. OBS: Não acompanha as mangas e a faixa de cabelo.",
+            "tamanhos": ["P", "M", "G", "GG"],
+            "quantidade": {
+                "P": 300,
+                "M": 300,
+                "G": 300,
+                "GG": 300
+            },
+            "imagem": "/roupas-catalogo/conjunto-verde-claro.jpg"
+        },
+
+        {
+            "id": 17,
+            "titulo": "Macaquinho amarelo manteiga",
+            "categoria": "Macaquinho",
+            "preco": 119.99,
+            "cor": "Amarelo manteiga",
+            "descricao": "Macaquinho amarelo manteiga com gramatura 320 de alta compressão.",
+            "tamanhos": ["P", "M", "G", "GG"],
+            "quantidade": {
+                "P": 300,
+                "M": 300,
+                "G": 300,
+                "GG": 300
+            },
+            "imagem": "/roupas-catalogo/macaquinho-amarelo.jpg"
         }
     ]
 }

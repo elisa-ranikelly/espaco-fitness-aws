@@ -4,6 +4,7 @@ import { useContext, useEffect, useState } from "react";
 import CarrinhoContext from "../context/CarrinhoContext";
 import { toast } from "react-toastify";
 import { PRODUCT_API_URL } from "../config";
+import { formatarPreco, urlImagem } from "../utils/formatar";
 
 function CardCarrinho({product}){
 
@@ -103,7 +104,6 @@ function CardCarrinho({product}){
         }
     }
 
-
     return(
         <div className="card-carrinho">
             <input 
@@ -112,27 +112,25 @@ function CardCarrinho({product}){
                 onChange={marcarComoSelecionado}
                 checked={product.selecionado}/>
 
-            <img src={`${import.meta.env.BASE_URL}${product.imagem.replace(/^\//, "")}`} alt={product.titulo}/>
+            {/*<img src={`${import.meta.env.BASE_URL}${product.imagem.replace(/^\//, "")}`} alt={product.titulo}/>*/}
+            <img src={urlImagem(product.imagem)} alt={product.titulo} loading="lazy"/>
 
             <div className="info-carrinho">
 
                 <h2>{product.titulo}</h2>
-                <p><strong>R${product.preco.toFixed(2)}</strong></p>
-
+                <p className="preco-carrinho">{formatarPreco(product.preco)}</p>
                 <p>Tamanho: {product.tamanho}</p>
-
-                <p>Quantidade: {product.quantidade}</p>
 
                 <div className="btn-quantidade">
 
-                    <button className="btn-menos" onClick={diminuirQuantidade}>-</button>
+                    <button type="button" className="btn-menos" onClick={diminuirQuantidade} aria-label="Diminuir quantidade">-</button>
                     <p className="p-quantidade">{product.quantidade}</p>
-                    <button className="btn-mais" onClick={aumentarQuantidade}>+</button>
+                    <button type="button" className="btn-mais" onClick={aumentarQuantidade} aria-label="Aumentar quantidade">+</button>
 
                 </div>
 
                 <div className="remover-carrinho">
-                    <button className="btn-remover" onClick={removerItem}><FiTrash2 className="icone-remover"/> Remover do Carrinho</button>
+                    <button type="button" className="btn-remover" onClick={removerItem}><FiTrash2 className="icone-remover"/> Remover do Carrinho</button>
                 </div>
             </div>
         </div>
