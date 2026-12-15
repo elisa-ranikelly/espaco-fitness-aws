@@ -76,7 +76,15 @@
     gap: 10px;
 }
 
-.acao-entrar{
+button.acao-entrar {
+    background: none;
+    border: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.acao-entrar, button.acao-entrar{
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -91,7 +99,7 @@
     transition: background-color var(--transicao), border-color var(--transicao);
 }
 
-.acao-entrar:hover{
+.acao-entrar:hover, button.acao-entrar:hover{
     background: rgba(255, 255, 255, 0.1);
     border-color: var(--cor-texto-claro);
 }

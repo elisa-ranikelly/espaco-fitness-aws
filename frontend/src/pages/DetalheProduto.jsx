@@ -7,6 +7,7 @@ import { useContext } from "react";
 import CarrinhoContext from "../context/CarrinhoContext";
 import { PRODUCT_API_URL } from "../config";
 import { formatarPreco, urlImagem } from "../utils/formatar";
+import { useExigirLogin } from "../hooks/useExigirLogin";
 
 function DetalheProduto(){
 
@@ -16,6 +17,7 @@ function DetalheProduto(){
     const [quantidade, setQuantidade] = useState(1);
     const [tamanhoSelecionado, setTamanhoSelecionado] = useState("");
     const { carrinho, setCarrinho} = useContext(CarrinhoContext);
+    const exigirLogin = useExigirLogin();
 
     //Quero executar uma determinada função quando acontecer de terminada situação
     useEffect(() => {
@@ -83,6 +85,9 @@ function DetalheProduto(){
     }
 
     function adicionarCarrinho(){
+        if(!exigirLogin()){
+            return
+        }
         if(tamanhoSelecionado === ""){
             toast.info("Selecione um tamanho antes de adicionar ao carrinho!");
             return;
