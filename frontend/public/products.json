@@ -6,7 +6,7 @@
             "categoria": "Conjuntos",
             "preco": 79.99,
             "cor": "Preto",
-            "descricao": "Conjunto preto com top e short duplo.",
+            "descricao": "Conjunto preto composto por top e short duplo, ideal para compor um look versátil e moderno para os treinos. Uma opção prática para quem busca combinar as duas peças em uma única produção.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -23,7 +23,7 @@
             "categoria": "Conjuntos",
             "preco": 59.99,
             "cor": "Laranja",
-            "descricao": "Conjunto laranja com top e short no tecido poliamida gramatura 320.",
+            "descricao": "Conjunto laranja composto por top e short, confeccionado em poliamida com gramatura 320. Possui alta compressão e com zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -40,7 +40,7 @@
             "categoria": "Conjuntos",
             "preco": 179.99,
             "cor": "Cinza",
-            "descricao": "Conjunto completo com top, calça e casaco.",
+            "descricao": "Conjunto cinza composto por três peças: top, calça e casaco. Uma combinação completa para criar um visual esportivo, ideal para treinar ou compor produções casuais com estilo.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -57,7 +57,7 @@
             "categoria": "Conjuntos",
             "preco": 139.99,
             "cor": "Rosa pink",
-            "descricao": "Conjunto com top e calça.",
+            "descricao": "Conjunto rosa pink composto por top e calça, perfeito para quem gosta de looks marcantes e cheios de personalidade.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -74,7 +74,7 @@
             "categoria": "Conjuntos",
             "preco": 99.99,
             "cor": "Cinza e rosa",
-            "descricao": "Conjunto com top e calça.",
+            "descricao": "Conjunto composto por top e calça em tons de cinza e rosa, criando uma combinação moderna e delicada.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -91,7 +91,7 @@
             "categoria": "Macacão",
             "preco": 139.99,
             "cor": "Verde",
-            "descricao": "Macação.",
+            "descricao": "Macacão verde, uma peça única que facilita a composição do look de treino. Com visual moderno e prático, além de ser zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -108,7 +108,7 @@
             "categoria": "Macaquinho",
             "preco": 79.99,
             "cor": "Laranja",
-            "descricao": "Macaquinho laranja no tecido poliamida.",
+            "descricao": "Macaquinho laranja confeccionado em poliamida. Com uma cor vibrante e um visual esportivo, é uma opção prática para montar seu look de treino com personalidade. Possui zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -125,7 +125,7 @@
             "categoria": "Regatas",
             "preco": 39.99,
             "cor": "Preto",
-            "descricao": "Regata básica no tecido frio.",
+            "descricao": "Regata preta confeccionada em tecido frio, proporcionando uma opção confortável e versátil.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -142,7 +142,7 @@
             "categoria": "Conjuntos",
             "preco": 99.99,
             "cor": "Roxo",
-            "descricao": "Conjunto roxo com top manga longa e short empina bumbum.",
+            "descricao": "Conjunto roxo composto por top de manga longa e short com efeito empina bumbum. Possui zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -159,7 +159,7 @@
             "categoria": "Conjuntos",
             "preco": 149.99,
             "cor": "Marrom",
-            "descricao": "Conjunto marrom com top e calça gramatura 320.",
+            "descricao": "Conjunto marrom composto por top e calça, confeccionado em tecido com gramatura 320. Possui zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -176,7 +176,7 @@
             "categoria": "Conjuntos",
             "preco": 189.99,
             "cor": "Off white",
-            "descricao": "Conjunto off white com top com detalhe na manga e calça.",
+            "descricao": "Conjunto off-white composto por top com detalhes nas costas e calça. Os detalhes do top acrescentam personalidade ao visual, enquanto a cor clara proporciona uma aparência leve e moderna para os treinos. Além de ser zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -193,7 +193,7 @@
             "categoria": "Conjuntos",
             "preco": 79.99,
             "cor": "Nude",
-            "descricao": "Conjunto nude com top e short.",
+            "descricao": "Conjunto nude composto por top e short, com uma tonalidade neutra que facilita a combinação com outras peças e acessórios. Possui zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -210,7 +210,7 @@
             "categoria": "Conjuntos",
             "preco": 129.99,
             "cor": "Off white",
-            "descricao": "Conjunto off white com top com detalhes nas costas e short.",
+            "descricao": "Conjunto off-white composto por top com detalhes nas costas e short. Os detalhes do top acrescentam personalidade ao visual. Além disso, o conjunto é zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -227,7 +227,7 @@
             "categoria": "Conjuntos",
             "preco": 99.99,
             "cor": "Roxo",
-            "descricao": "Conjunto roxo com top de alça e calça com detalhe de empina bumbum.",
+            "descricao": "Conjunto roxo composto por top de alças e calça com detalhe empina bumbum. A combinação destaca o visual esportivo e oferece uma proposta moderna para quem busca um look coordenado para a academia.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -244,7 +244,7 @@
             "categoria": "Conjuntos",
             "preco": 189.99,
             "cor": "Rosa claro",
-            "descricao": "Conjunto rosa claro com top e calça gramatura 320.",
+            "descricao": "Conjunto rosa claro composto por top e calça, confeccionado em tecido com gramatura 320. Tecido com zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -261,7 +261,7 @@
             "categoria": "Conjuntos",
             "preco": 79.99,
             "cor": "Verde claro",
-            "descricao": "Conjunto verde claro com top e short gramatura 320 de alta compressão. OBS: Não acompanha as mangas e a faixa de cabelo.",
+            "descricao": "Conjunto verde-claro composto por top e short, confeccionado em tecido com gramatura 320 e alta compressão. A combinação proporciona um visual esportivo moderno, além de ser zero transparência. Atenção: as mangas e a faixa de cabelo não estão inclusas no conjunto.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -278,7 +278,7 @@
             "categoria": "Macaquinho",
             "preco": 119.99,
             "cor": "Amarelo manteiga",
-            "descricao": "Macaquinho amarelo manteiga com gramatura 320 de alta compressão.",
+            "descricao": "Macaquinho na cor amarelo-manteiga, confeccionado em tecido com gramatura 320 e alta compressão. A tonalidade suave traz um toque delicado ao look esportivo. O tecido possui zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
