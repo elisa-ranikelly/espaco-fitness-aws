@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/gerar-geo.js",
     "build": "vite build",
     "deploy": "gh-pages -d dist",
     "lint": "oxlint",
