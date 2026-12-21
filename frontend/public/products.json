@@ -107,8 +107,8 @@
             "titulo": "Macaquinho",
             "categoria": "Macaquinho",
             "preco": 79.99,
-            "cor": "Laranja",
-            "descricao": "Macaquinho laranja confeccionado em poliamida. Com uma cor vibrante e um visual esportivo, é uma opção prática para montar seu look de treino com personalidade. Possui zero transparência.",
+            "cor": "Vermelho",
+            "descricao": "Macaquinho vermelho confeccionado em poliamida. Com uma cor vibrante e um visual esportivo, é uma opção prática para montar seu look de treino com personalidade. Possui zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -141,8 +141,8 @@
             "titulo": "Conjunto top manga longa + short",
             "categoria": "Conjuntos",
             "preco": 99.99,
-            "cor": "Roxo",
-            "descricao": "Conjunto roxo composto por top de manga longa e short com efeito empina bumbum. Possui zero transparência.",
+            "cor": "Azul",
+            "descricao": "Conjunto azul composto por top de manga longa e short com efeito empina bumbum. Possui zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -172,11 +172,11 @@
 
         {
             "id": 11,
-            "titulo": "Conjunto top  + calça",
+            "titulo": "Conjunto top + calça",
             "categoria": "Conjuntos",
             "preco": 189.99,
             "cor": "Off white",
-            "descricao": "Conjunto off-white composto por top com detalhes nas costas e calça. Os detalhes do top acrescentam personalidade ao visual, enquanto a cor clara proporciona uma aparência leve e moderna para os treinos. Além de ser zero transparência.",
+            "descricao": "Conjunto off-white composto por top e calça. Os detalhes do top acrescentam personalidade ao visual, enquanto a cor clara proporciona uma aparência leve e moderna para os treinos, além de ser zero transparência.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
@@ -226,8 +226,8 @@
             "titulo": "Conjunto top + calça",
             "categoria": "Conjuntos",
             "preco": 99.99,
-            "cor": "Roxo",
-            "descricao": "Conjunto roxo composto por top de alças e calça com detalhe empina bumbum. A combinação destaca o visual esportivo e oferece uma proposta moderna para quem busca um look coordenado para a academia.",
+            "cor": "Azul",
+            "descricao": "Conjunto azul composto por top de alças e calça com detalhe empina bumbum. A combinação destaca o visual esportivo e oferece uma proposta moderna para quem busca um look coordenado para a academia.",
             "tamanhos": ["P", "M", "G", "GG"],
             "quantidade": {
                 "P": 300,
