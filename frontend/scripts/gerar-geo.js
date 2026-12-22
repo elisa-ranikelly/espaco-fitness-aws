@@ -83,7 +83,13 @@ writeFileSync(new URL("llms.txt", pub), `# Espaço Fitness
 ${produtos.map((p) => `- [${nome(p)}](${url(p)}): R$ ${preco(p)}. ${p.descricao}`).join("\n")}`);
 
 //LIBERA A VISITA DOS ROBÔS
-writeFileSync(new URL("robots.txt", pub), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+const robosIA = ["OAI-SearchBot", "GPTBot", "ChatGPT-User", "Claude-SearchBot",
+    "ClaudeBot", "Claude-User", "PerplexityBot", "Google-Extended"];
+
+writeFileSync(new URL("robots.txt", pub),
+    `User-agent: *\nAllow: /\n\n` +
+    robosIA.map((r) => `User-agent: ${r}\nAllow: /\n`).join("\n") +
+    `\nSitemap: ${SITE}/sitemap.xml\n`);
 
 //LISTA OS ENDEREÇOS DAS PÁGINAS
 writeFileSync(new URL("sitemap.xml", pub), `<?xml version="1.0" encoding="UTF-8"?>
