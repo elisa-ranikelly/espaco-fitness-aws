@@ -1,0 +1,213 @@
+@charset "UTF-8";
+
+.chat-botao{
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 90;
+    height: 48px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--cor-roxo);
+    color: var(--cor-texto-claro);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 10px 24px var(--cor-sombra);
+    transition: background-color var(--transicao), transform var(--transicao);
+}
+
+.chat-botao:hover{ 
+    background: var(--cor-roxo-escuro); 
+    transform: translateY(-2px); 
+}
+
+.chat{
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 90;
+    width: min(380px, calc(100vw - 32px));
+    height: min(540px, calc(100dvh - 100px));
+    display: flex;
+    flex-direction: column;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    box-shadow: 0 20px 50px var(--cor-sombra);
+    overflow: hidden;
+}
+
+.chat header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, var(--cor-tinta), var(--cor-roxo-escuro));
+    color: var(--cor-texto-claro);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+.chat header button{
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.chat header button:hover{ 
+    background: rgba(255, 255, 255, 0.15); 
+}
+
+.chat-mensagens{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.msg{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 85%;
+}
+
+.msg.user{ 
+    align-self: flex-end; 
+    align-items: flex-end; 
+}
+
+.msg.assistant{ 
+    align-self: flex-start; 
+}
+
+.msg p{
+    margin: 0;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.msg.user p{
+    background: var(--cor-roxo);
+    color: var(--cor-texto-claro);
+    border-radius: 16px 16px 4px 16px;
+}
+
+.msg.assistant p{
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: 16px 16px 16px 4px;
+}
+
+.msg a{
+    display: block;
+    padding: 10px 12px;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-left: 3px solid var(--cor-lilas);
+    border-radius: var(--raio-sm);
+    color: var(--cor-roxo-escuro);
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color var(--transicao), background-color var(--transicao);
+}
+
+.msg a:hover{ 
+    background: var(--cor-destaque); 
+    border-color: var(--cor-roxo); 
+}
+
+.chat-mensagens > p{
+    margin: 0;
+    align-self: flex-start;
+    color: var(--cor-texto-suave);
+    font-size: 0.8rem;
+    font-style: italic;
+}
+
+.chat form{
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    background: var(--cor-superficie);
+    border-top: 1px solid var(--cor-borda);
+}
+
+.chat input{
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0 16px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 999px;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-size: 0.88rem;
+    transition: border-color var(--transicao), box-shadow var(--transicao);
+}
+.chat input::placeholder{ 
+    color: var(--cor-texto-suave); 
+}
+
+.chat input:focus{
+    outline: none;
+    border-color: var(--cor-roxo);
+    box-shadow: 0 0 0 3px rgba(181, 138, 217, 0.3);
+}
+
+.chat form button{
+    height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--cor-roxo);
+    color: var(--cor-texto-claro);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transicao);
+}
+
+.chat form button:hover:not(:disabled){ 
+    background: var(--cor-roxo-escuro); }
+
+.chat form button:disabled{ 
+    opacity: 0.5; 
+    cursor: not-allowed; 
+}
+
+.chat-acoes{ 
+    display: flex; 
+    align-items: center; 
+    gap: 4px; 
+}
+
+.chat header .chat-limpar{
+    width: auto;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+@media (max-width: 480px){
+    .chat{
+        right: 8px;
+        bottom: 8px;
+        width: calc(100vw - 16px);
+        height: calc(100dvh - 16px);
+    }
+}

@@ -29,12 +29,15 @@ function carregarIndice(){
 async function buscar({consulta, categoria, preco_maximo, ordenar, limite = 8}){
     let itens;
 
-    if(process.env.MOCK){
-        //MODO SIMULADO SEM
-        const palavras = consulta.toLowerCase().split(/\s+/);
-        itens = produtos.map((p) => ({
-            p, score: palavras.filter((w) => texto(p).toLowerCase().includes(w)).length,
-        }));
+    if (process.env.MOCK) {
+        //MODO SIMULADO SEM AWS
+        const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const comuns = ["quero", "queria", "sugestoes", "sugestao", "para", "com", "por", "uma", "uns", "umas", "que", "tem", "mostre", "mostra", "gostaria", "preciso", "opcoes", "algum", "alguma"];
+        const palavras = norm(consulta)
+            .split(/\W+/)
+            .filter((w) => w.length > 2 && !comuns.includes(w)) 
+            .map((w) => w.replace(/(es|s)$/, ""));               
+        itens = produtos.map((p) => ({ p, score: palavras.filter((w) => norm(texto(p)).includes(w)).length })).filter((i) => i.score > 0); 
     }else{
         const [idx, q] = await Promise.all([carregarIndice(), embedding(consulta)]);
         itens = idx.map(({p,v}) => ({p, score: v.reduce((s, x, i) => s + x * q[i], 0) }));

@@ -3,7 +3,7 @@ import "../estilos/catalogo.css";
 import CardItem from "../componentes/CardItem";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { toast } from "react-toastify";
-import { PRODUCT_API_URL } from "../config";
+import { PRODUCT_API_URL, AI_API_URL } from "../config";
 import HeroCatalogo from "../componentes/HeroCatalogo";
 import Paginacao from "../componentes/Paginacao";
 
@@ -21,6 +21,7 @@ function Catalogo(){
     const [carregando, setCarregando] = useState(true);
     const [pagina, setPagina] = useState(1);
     const [ordem, setOrdem] = useState("relevancia");
+    const [idsIA, setIdsIA] = useState(null);
 
     const colecaoRef = useRef(null);
 
@@ -51,16 +52,23 @@ function Catalogo(){
     const categorias = [...new Set(products.map(product => product.categoria))];
 
     const produtosFiltrados = useMemo(() => {
-        const lista = products.filter((product) => {
+        const base = idsIA ? idsIA.map(id => products.find(p => String(p.id) === String(id))).filter(Boolean) : products;
+
+        const lista = base.filter((product) => {
+            const matchBusca = idsIA || semAcento(product.titulo).includes(semAcento(busca));
+            const matchFiltro = filtro === "Todos" || product.categoria === filtro;
+            return matchBusca && matchFiltro;
+        })
+        /*const lista = products.filter((product) => {
             const matchBusca = semAcento(product.titulo).includes(semAcento(busca));
             const matchFiltro = filtro === "Todos" || product.categoria === filtro;
             return matchBusca && matchFiltro;
-        });
+        });*/
 
         if(ordem === "menor") return [...lista].sort((a, b) => a.preco - b.preco);
         if(ordem === "maior") return [...lista].sort((a, b) => b.preco - a.preco);
         return lista;
-    }, [products, busca, filtro, ordem]);
+    }, [products, busca, filtro, ordem, idsIA]);
 
     // PAGINAÇÃO
     const totalPaginas = Math.max(1, Math.ceil(produtosFiltrados.length / PRODUTOS_POR_PAGINA));
@@ -73,13 +81,48 @@ function Catalogo(){
     }
 
     // SEMPRE QUE O FILTRO MUDAR VAI PARA A PÁGINA 1
-    function mudarBusca(valor){ setBusca(valor); setPagina(1); }
-    function mudarFiltro(valor){ setFiltro(valor); setPagina(1); }
-    function mudarOrdem(valor){ setOrdem(valor); setPagina(1); }
+    function mudarBusca(valor){ 
+        setBusca(valor);
+        setIdsIA(null);
+        setPagina(1); 
+    }
+
+    function mudarFiltro(valor){ 
+        setFiltro(valor); 
+        setPagina(1); 
+    }
+
+    function mudarOrdem(valor){ 
+        setOrdem(valor); 
+        setPagina(1); 
+    }
 
     function irParaPagina(numero){
         setPagina(numero);
         rolarParaColecao();
+    }
+
+    async function buscarIA(e) {
+        e.preventDefault();
+        if(!busca.trim()){
+            return;
+        }
+
+        try{
+            const r = await fetch(`${AI_API_URL}/busca`,{
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({texto: busca}),
+            });
+            if(!r.ok){
+                throw new Error();
+            }
+            const d = await r.json();
+            setIdsIA(d.produtos.map(p => p.id));
+            setPagina(1);
+        }catch{
+            toast.error("Busca inteligente indisponível.");
+        }
     }
 
     return(
@@ -93,7 +136,9 @@ function Catalogo(){
                 </div>
 
                 <div className="catalogo-ferramentas">
-                    <BarraPesquisa busca={busca} setBusca={mudarBusca} />
+                    <form onSubmit={buscarIA}>
+                        <BarraPesquisa busca={busca} setBusca={mudarBusca} />
+                    </form>
 
                     <div className="ordenacao">
                         <select
