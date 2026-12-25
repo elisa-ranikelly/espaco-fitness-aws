@@ -21,7 +21,7 @@ export class AiStack extends cdk.Stack{
 
         //PERMISSÃO PARA A LAMBDA CHAMAR OS MODELOS DO BEDROCK
         fn.addToRolePolicy(new PolicyStatement({
-            actions: ["bedrock: InvokeModel"],
+            actions: ["bedrock:InvokeModel"],
             resources: [
                  `arn:aws:bedrock:*::foundation-model/amazon.titan-embed-text-v2:0`,
                 `arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0`,

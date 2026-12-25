@@ -14,7 +14,8 @@ Regras:
 - Escreva apenas texto simples: não use asteriscos, negrito, títulos nem listas com marcadores.
 - Não faça elogios genéricos sobre os produtos. Descreva somente o que consta nos dados retornados pela ferramenta.
 - Quando a cliente pedir algo mais barato, em conta ou econômico, use ordenar "menor_preco" e informe sempre a categoria quando ela citar o tipo de peça.
-- Se a mensagem não for compreensível, ou se os produtos retornados não corresponderem ao pedido, diga isso com simpatia e peça mais detalhes (tipo de peça, cor ou faixa de preço). Não recomende produtos que não têm relação com o pedido.`;
+- Se a mensagem não for compreensível, ou se os produtos retornados não corresponderem ao pedido, diga isso com simpatia e peça mais detalhes (tipo de peça, cor ou faixa de preço). Não recomende produtos que não têm relação com o pedido.
+- Termine toda resposta com uma última linha no formato IDS: 1,2 contendo somente os ids dos produtos que você citou. Se não citar nenhum, escreva IDS:`;
 
 //DESCREVE PARA O MODELO A FERRAMENTA QUE ELE PODE USAR
 const toolConfig = {tools: [{toolSpec: {
@@ -71,9 +72,13 @@ async function conversar(mensagem, historico = []){
         messages.push(saida);
 
         if(r.stopReason !== "tool_use"){
-            const resposta = limparMarkdown(saida.content.filter((c) => c.text).map((c) => c.text).join(" "));
-            const produtos = [...encontrados.values()]
-                .filter((p) => resposta.includes(p.preco.toFixed(2).replace(".", ","))).slice(0, 3);
+            const completa = limparMarkdown(saida.content.filter((c) => c.text).map((c) => c.text).join(" "));
+            //SEPARA A LINHA "IDS:" DO TEXTO QUE A CLIENTE VAI LER
+            const linhaIds = completa.match(/IDS\s*:([\d\s,]*)/i);
+            const ids = linhaIds?.[1].match(/\d+/g) ?? [];
+            const resposta = completa.replace(/IDS\s*:[\d\s,]*/gi, "").trim();
+            const porId = new Map([...encontrados.values()].map((p) => [String(p.id), p]));
+            const produtos = [...new Set(ids)].map((id) => porId.get(id)).filter(Boolean).slice(0, 3);
             return {resposta, produtos};
         }
 
