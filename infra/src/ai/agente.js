@@ -15,7 +15,11 @@ Regras:
 - Não faça elogios genéricos sobre os produtos. Descreva somente o que consta nos dados retornados pela ferramenta.
 - Quando a cliente pedir algo mais barato, em conta ou econômico, use ordenar "menor_preco" e informe sempre a categoria quando ela citar o tipo de peça.
 - Se a mensagem não for compreensível, ou se os produtos retornados não corresponderem ao pedido, diga isso com simpatia e peça mais detalhes (tipo de peça, cor ou faixa de preço). Não recomende produtos que não têm relação com o pedido.
-- Termine toda resposta com uma última linha no formato IDS: 1,2 contendo somente os ids dos produtos que você citou. Se não citar nenhum, escreva IDS:`;
+- Só afirme que existe um produto quando todas as características pedidas (tipo de peça, cor) aparecem nos dados retornados. Short não é calça, e uma cor diferente não é a cor pedida.
+- Se nenhum produto retornado corresponder exatamente ao pedido, diga claramente que a loja não tem esse item e só depois apresente o mais próximo como alternativa, deixando claro em que ele difere. Exemplo: "Não temos conjunto de top com calça preta. Temos um conjunto de top com short preto por R$ 79,99."
+- Ao oferecer uma alternativa, prefira o produto mais parecido com o pedido: a mesma cor ou o mesmo tipo de peça.
+- Use sempre os mesmos termos do catálogo. Se o catálogo chama a peça de "top", não a chame de "blusa". Se a cliente pedir uma peça que o catálogo não tem, diga isso e cite o nome exato do produto mais parecido.
+- Nunca escreva seu raciocínio nem use marcações como <thinking>. Responda direto à cliente.`;
 
 //DESCREVE PARA O MODELO A FERRAMENTA QUE ELE PODE USAR
 const toolConfig = {tools: [{toolSpec: {
@@ -31,11 +35,48 @@ const toolConfig = {tools: [{toolSpec: {
   }}},
 }}]};
 
-//REMOVE MARKDOWN CASO O MODELO USE (O CHAT MOSTRA TEXTO SIMPLES)
+//REMOVE O RACIOCÍNIO INTERNO DO MODELO E O MARKDOWN (O CHAT MOSTRA TEXTO SIMPLES)
 const limparMarkdown = (t) =>
-  t.replace(/\*\*(.*?)\*\*/g, "$1")
+  t.replace(/<thinking>[\s\S]*?<\/thinking>/gi, "") 
+   .replace(/<\/?thinking>/gi, "")                  
+   .replace(/\*\*(.*?)\*\*/g, "$1")
    .replace(/^\s*[-*]\s+/gm, "")
-   .replace(/^#+\s*/gm, "");
+   .replace(/^#+\s*/gm, "")
+   .trim();
+
+//TIRA ACENTOS, HÍFENS E MAIÚSCULAS PARA COMPARAR TEXTOS 
+const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/-/g, " ");
+
+//TIPOS DE PEÇA QUE APARECEM NOS TÍTULOS DO CATÁLOGO
+const PECAS = ["calca", "short", "manga longa", "casaco", "macacao", "macaquinho", "regata", "completo"];
+
+//COMPARA A COR IGNORANDO GÊNERO E ACENTO 
+const corNoTexto = (texto, cor) =>
+    norm(cor).split(" ").every((w) => texto.includes(w.replace(/[oa]s?$/, "")));
+
+//DECIDE QUAIS PRODUTOS A RESPOSTA REALMENTE CITOU: PREÇO + COR + TIPO DE PEÇA
+function citados(resposta, encontrados){
+    const r = norm(resposta);
+    return [...encontrados.values()].filter((p) => {
+        const preco = p.preco.toFixed(2).replace(".", ",");
+        const pecas = PECAS.filter((x) => norm(p.titulo).includes(x));
+        return r.includes(preco)
+            && corNoTexto(r, p.cor)
+            && (pecas.length === 0 || pecas.some((x) => r.includes(x)));
+    }).slice(0, 3);
+}
+
+//DETECTA PRODUTO INVENTADO
+function inventou(resposta, encontrados){
+    const r = norm(resposta);
+    for(const m of r.matchAll(/r\$\s?(\d+,\d{2})/g)){
+        const janela = r.slice(Math.max(0, m.index - 60), m.index + m[0].length + 40);
+        const existe = [...encontrados.values()].some((p) =>
+            p.preco.toFixed(2).replace(".", ",") === m[1] && corNoTexto(janela, p.cor));
+        if(!existe) return true;
+    }
+    return false;
+}
 
 async function conversar(mensagem, historico = []){
     //MODO SIMULADO
@@ -44,15 +85,15 @@ async function conversar(mensagem, historico = []){
         return {resposta: "(simulação) Encontrei estas opções:", produtos};
     }
 
-    //MONTA A CONVERSA: A CONVERSA PRECISA COMEÇAR PELA CLIENTE E ALTERNAR OS PAPÉIS
+    //MONTA A CONVERSA: ELA PRECISA COMEÇAR PELA CLIENTE E ALTERNAR OS PAPÉIS
     const messages = [];
     for(const m of historico.slice(-6)){
         const role = m.role === "assistant" ? "assistant" : "user";
         const text = String(m.texto || "").slice(0, 1000);
         if(!text) continue;
         if(messages.length === 0 && role === "assistant") continue; //não pode começar pelo assistente
-        const ultima = messages[messages.length - 1];
-        if(ultima && ultima.role === role) ultima.content[0].text += "\n" + text; //junta mensagens seguidas
+        const anterior = messages[messages.length - 1];
+        if(anterior && anterior.role === role) anterior.content[0].text += "\n" + text; //junta mensagens seguidas
         else messages.push({role, content: [{text}]});
     }
     //ADICIONA A PERGUNTA NOVA
@@ -71,21 +112,25 @@ async function conversar(mensagem, historico = []){
         const saida = r.output.message;
         messages.push(saida);
 
+        //SE O MODELO NÃO PEDIU FERRAMENTA, A RESPOSTA É FINAL
         if(r.stopReason !== "tool_use"){
-            const completa = limparMarkdown(saida.content.filter((c) => c.text).map((c) => c.text).join(" "));
-            //SEPARA A LINHA "IDS:" DO TEXTO QUE A CLIENTE VAI LER
-            const linhaIds = completa.match(/IDS\s*:([\d\s,]*)/i);
-            const ids = linhaIds?.[1].match(/\d+/g) ?? [];
-            const resposta = completa.replace(/IDS\s*:[\d\s,]*/gi, "").trim();
-            const porId = new Map([...encontrados.values()].map((p) => [String(p.id), p]));
-            const produtos = [...new Set(ids)].map((id) => porId.get(id)).filter(Boolean).slice(0, 3);
-            return {resposta, produtos};
+            const resposta = limparMarkdown(saida.content.filter((c) => c.text).map((c) => c.text).join(" "));
+
+            //SE O MODELO INVENTOU UM PRODUTO, DESCARTA O TEXTO E MOSTRA SÓ O QUE EXISTE
+            if(inventou(resposta, encontrados)){
+                return {
+                    resposta: "Não encontrei exatamente o que você procura. Estas são as opções mais próximas do nosso catálogo:",
+                    produtos: [...encontrados.values()].slice(0, 3),
+                };
+            }
+            return {resposta, produtos: citados(resposta, encontrados)};
         }
 
+        //SE PEDIU A FERRAMENTA: EXECUTA A BUSCA E DEVOLVE O RESULTADO A ELE
         const resultados = [];
         for(const {toolUse} of saida.content.filter((c) => c.toolUse)){
             //SE O MODELO ESQUECER A CONSULTA, USA A MENSAGEM DA CLIENTE
-            const produtos = await buscar({consulta: mensagem, ...toolUse.input, limite: 5});
+            const produtos = await buscar({consulta: mensagem, ...toolUse.input, limite: 8});
             produtos.forEach((p) => encontrados.set(p.id, p));
             resultados.push({toolResult: { toolUseId: toolUse.toolUseId, content: [{ json: { produtos }}]}});
         }

@@ -3,6 +3,10 @@ const { produtos } = require("../../../frontend/public/products.json");
 
 const client = new BedrockRuntimeClient({ region: process.env.AWS_REGION || "us-east-1" });
 
+//CORTE DA BUSCA POR SIGNIFICADO (AJUSTÁVEL POR VARIÁVEL DE AMBIENTE)
+const SCORE_MINIMO = Number(process.env.SCORE_MINIMO ?? 0.15);     //abaixo disso, considera que não há nada parecido
+const SCORE_RELATIVO = Number(process.env.SCORE_RELATIVO ?? 0.6);
+
 //TEXTO QUE REPRESENTA CADA PRODUTO (VIRA EMBEDDING)
 const texto = (p) => 
     `${p.titulo}. Categoria: ${p.categoria}. Cor: ${p.cor}. ${p.descricao}`;
@@ -43,11 +47,19 @@ async function buscar({consulta, categoria, preco_maximo, ordenar, limite = 8}){
         itens = idx.map(({p,v}) => ({p, score: v.reduce((s, x, i) => s + x * q[i], 0) }));
     }
 
-    return itens
-        .filter(({p}) => (!categoria || p.categoria === categoria) && (!preco_maximo || p.preco <= preco_maximo))
+    //FILTROS DE CATEGORIA E PREÇO
+    let filtrados = itens.filter(({p}) => (!categoria || p.categoria === categoria) && (!preco_maximo || p.preco <= preco_maximo));
+
+    //CORTE POR SEMELHANÇA
+    if (!process.env.MOCK && ordenar !== "menor_preco") {
+        const topo = Math.max(0, ...filtrados.map((i) => i.score));
+        filtrados = filtrados.filter((i) => topo >= SCORE_MINIMO && i.score >= topo * SCORE_RELATIVO);
+    }
+
+    return filtrados
         .sort((a, b) => ordenar === "menor_preco" ? a.p.preco - b.p.preco : b.score - a.score)
         .slice(0, limite)
-        .map(({p}) => ({id: p.id, titulo: p.titulo, cor: p.cor, categoria: p.categoria, preco: p.preco, tamanhos: p.tamanhos, descricao: p.descricao, imagem: p.imagem }))
+        .map(({p, score}) => ({id: p.id, titulo: p.titulo, cor: p.cor, categoria: p.categoria, preco: p.preco, tamanhos: p.tamanhos, descricao: p.descricao, imagem: p.imagem, score: Number(score.toFixed(3))}))
 }
 
 module.exports = {buscar, client};

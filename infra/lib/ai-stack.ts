@@ -23,7 +23,7 @@ export class AiStack extends cdk.Stack{
         fn.addToRolePolicy(new PolicyStatement({
             actions: ["bedrock:InvokeModel"],
             resources: [
-                 `arn:aws:bedrock:*::foundation-model/amazon.titan-embed-text-v2:0`,
+                `arn:aws:bedrock:*::foundation-model/amazon.titan-embed-text-v2:0`,
                 `arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0`,
                 `arn:aws:bedrock:us-east-1:${this.account}:inference-profile/us.amazon.nova-lite-v1:0`,
             ],

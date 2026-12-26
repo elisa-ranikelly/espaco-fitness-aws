@@ -208,6 +208,16 @@
         right: 8px;
         bottom: 8px;
         width: calc(100vw - 16px);
-        height: calc(100dvh - 16px);
+        height: min(460px, calc(100vh - 110px));
+        height: min(460px, calc(100dvh - 110px));
+    }
+
+    .chat header button{
+        width: 40px;
+        height: 40px;
+    }
+
+    .chat input{
+        font-size: 16px;
     }
 }

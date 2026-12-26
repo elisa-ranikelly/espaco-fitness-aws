@@ -59,11 +59,6 @@ function Catalogo(){
             const matchFiltro = filtro === "Todos" || product.categoria === filtro;
             return matchBusca && matchFiltro;
         })
-        /*const lista = products.filter((product) => {
-            const matchBusca = semAcento(product.titulo).includes(semAcento(busca));
-            const matchFiltro = filtro === "Todos" || product.categoria === filtro;
-            return matchBusca && matchFiltro;
-        });*/
 
         if(ordem === "menor") return [...lista].sort((a, b) => a.preco - b.preco);
         if(ordem === "maior") return [...lista].sort((a, b) => b.preco - a.preco);
@@ -139,6 +134,15 @@ function Catalogo(){
                     <form onSubmit={buscarIA}>
                         <BarraPesquisa busca={busca} setBusca={mudarBusca} />
                     </form>
+                    {busca.trim() && !idsIA && (
+                        <p className="dica-busca">Pressione Enter para a realização da busca.</p>
+                    )}
+                    {idsIA && (
+                        <p className="dica-busca">
+                            Resultados por significado para "{busca}".{" "}
+                            <button type="button" onClick={() => mudarBusca("")}>Limpar busca</button>
+                        </p>
+                    )}
 
                     <div className="ordenacao">
                         <select
