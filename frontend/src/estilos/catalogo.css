@@ -100,6 +100,21 @@
     gap: 28px;
 }
 
+.dica-busca{
+    margin: 8px 0;
+    font-size: 0.85rem;
+    color: var(--cor-texto-suave);
+}
+.dica-busca button{
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--cor-roxo);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 @media (max-width: 1024px){
     .catalogo-produtos{ grid-template-columns: repeat(3, 1fr); gap: 20px; }
 }

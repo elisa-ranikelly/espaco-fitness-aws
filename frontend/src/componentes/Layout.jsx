@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import Cabecalho from "./Cabecalho";
 import Rodape from "./Rodape";
 import "../estilos/layout.css";
+import Chat from "./Chat";
 
 function Layout(){
     const { pathname } = useLocation();
@@ -18,6 +19,7 @@ function Layout(){
                 <Outlet />
             </main>
             <Rodape />
+            <Chat />
         </div>
     );
 }

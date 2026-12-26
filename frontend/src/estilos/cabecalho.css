@@ -162,16 +162,23 @@ button.acao-entrar {
         justify-content: space-between;
     }
 
-    .logo{ font-size: 1.3rem; letter-spacing: 1.5px; }
+    .logo{ 
+        font-size: 1.3rem; 
+        letter-spacing: 1.5px; 
+    }
 
-    .acao-entrar{
+    .acao-entrar, button.acao-entrar{
         width: 40px;
         padding: 0;
         justify-content: center;
     }
-    .acao-entrar span{ display: none; }
+    .acao-entrar span{ 
+        display: none; 
+    }
 
-    .btn-menu{ display: inline-flex; }
+    .btn-menu{ 
+        display: inline-flex; 
+    }
 
     .cabecalho-nav{
         position: absolute;
