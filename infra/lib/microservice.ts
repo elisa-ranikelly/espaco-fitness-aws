@@ -9,6 +9,7 @@ interface EspacoFitnessMicroserviceProps {
     productTable: ITable;
     basketTable: ITable;
     orderTable: ITable;
+    allowedOrigins: string[];
 }
 
 // FUNÇÕES PARA OS MICROSERVIÇOS, CADA UMA SÓ CONHECE A PRÓPRIA TABELA
@@ -21,7 +22,7 @@ export class EspacoFitnessMicroservice extends Construct {
         super(scope, id);
 
         this.productMicroservice = this.createProductFunction(props.productTable);
-        this.basketMicroservice = this.createBasketFunction(props.basketTable);
+        this.basketMicroservice = this.createBasketFunction(props.basketTable, props.productTable, props.allowedOrigins);
         this.orderMicroservice = this.createOrderingFunction(props.orderTable);
     }
 
@@ -48,19 +49,22 @@ export class EspacoFitnessMicroservice extends Construct {
         return productFunction;
     }
 
-    private createBasketFunction(basketTable: ITable): NodejsFunction{
+    private createBasketFunction(basketTable: ITable, productTable: ITable, allowedOrigins: string[]): NodejsFunction{
 
         const basketFunction = new NodejsFunction(this, "basketFunction", {
             ...this.commonProps(),
             entry: join(__dirname, '..', 'src', 'basket', 'index.js'),
             environment: {
                 DYNAMODB_TABLE: basketTable.tableName,
+                PRODUCT_TABLE: productTable.tableName,
+                ALLOWED_ORIGINS: allowedOrigins.join(","),
                 EVENT_SOURCE: 'com.espacofitness.basket.checkoutbasket',
                 EVENT_DETAILTYPE: 'CheckoutBasket',
                 EVENT_BUSNAME: 'EspacoFitnessEventBus',
             },
         });
         basketTable.grantReadWriteData(basketFunction);
+        productTable.grantReadData(basketFunction);
 
         return basketFunction;
     }

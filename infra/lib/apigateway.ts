@@ -1,11 +1,14 @@
 import { CfnOutput } from "aws-cdk-lib";
-import { Cors, LambdaRestApi } from "aws-cdk-lib/aws-apigateway";
+import { AuthorizationType, CognitoUserPoolsAuthorizer, Cors, LambdaRestApi, ResponseType } from "aws-cdk-lib/aws-apigateway";
+import { UserPool } from "aws-cdk-lib/aws-cognito";
 import { IFunction } from "aws-cdk-lib/aws-lambda";
 import { Construct } from "constructs";
 
 interface EspacoFitnessApiGatewayProps{
     productMicroservice: IFunction;
     basketMicroservice: IFunction;
+    userPoolId: string;
+    allowedOrigins: string[];
 };
 
 export class EspacoFitnessApiGateway extends Construct{
@@ -13,7 +16,7 @@ export class EspacoFitnessApiGateway extends Construct{
         super(scope, id);
 
         this.createProductApi(props.productMicroservice);
-        this.createBasketApi(props.basketMicroservice);
+        this.createBasketApi(props.basketMicroservice, props.userPoolId, props.allowedOrigins);
     };
 
     private createProductApi(productMicroservice: IFunction){
@@ -32,30 +35,45 @@ export class EspacoFitnessApiGateway extends Construct{
         new CfnOutput(this, "ProductApiUrl", {value: apigtw.url});
     };
 
-    private createBasketApi(basketMicroservice: IFunction){
+        private createBasketApi(basketMicroservice: IFunction, userPoolId: string, allowedOrigins: string[]){
         const apigtw = new LambdaRestApi(this, "basketApi", {
             restApiName: "Basket Service",
             handler: basketMicroservice,
             proxy: false,
             defaultCorsPreflightOptions: {
-                allowOrigins: Cors.ALL_ORIGINS,
+                allowOrigins: allowedOrigins,          // SÓ O SITE (E O LOCALHOST PARA TESTES)
                 allowMethods: Cors.ALL_METHODS,
             },
         });
 
+        // QUEM PODE CHAMAR: SÓ USUÁRIOS LOGADOS NO COGNITO (TOKEN NO CABEÇALHO AUTHORIZATION)
+        const pool = UserPool.fromUserPoolId(this, "UserPool", userPoolId);
+        const authorizer = new CognitoUserPoolsAuthorizer(this, "BasketAuthorizer", { cognitoUserPools: [pool] });
+        const auth = { authorizer, authorizationType: AuthorizationType.COGNITO };
+
+        // SEM ISSO, UM 401 APARECE NO NAVEGADOR COMO ERRO DE CORS
+        apigtw.addGatewayResponse("BasketUnauthorized", {
+            type: ResponseType.UNAUTHORIZED,
+            responseHeaders: { "Access-Control-Allow-Origin": `'${allowedOrigins[0]}'` },
+        });
+        apigtw.addGatewayResponse("BasketAccessDenied", {
+            type: ResponseType.ACCESS_DENIED,
+            responseHeaders: { "Access-Control-Allow-Origin": `'${allowedOrigins[0]}'` },
+        });
+
         const basket = apigtw.root.addResource("basket");
         // SALVA O CARRINHO
-        basket.addMethod("POST");
+        basket.addMethod("POST", undefined, auth);
 
         const singleBasket = basket.addResource("{userName}");
-        // LÊ O CARRINHO
-        singleBasket.addMethod("GET");
+        // LÊ O CARRINHO (O DONO VEM DO TOKEN, O {userName} DA URL É IGNORADO)
+        singleBasket.addMethod("GET", undefined, auth);
         // APAGA O CARRINHO
-        singleBasket.addMethod("DELETE");
+        singleBasket.addMethod("DELETE", undefined, auth);
 
         const checkout = basket.addResource("checkout");
         // FINALIZA A COMPRA
-        checkout.addMethod("POST");
+        checkout.addMethod("POST", undefined, auth);
 
         new CfnOutput(this, "BasketApiUrl", {value: apigtw.url});
     }
