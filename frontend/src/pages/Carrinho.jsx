@@ -5,7 +5,7 @@ import CarrinhoContext from "../context/CarrinhoContext";
 import CardCarrinho from "../componentes/CardCarrinho";
 import { toast } from "react-toastify";
 import { BASKET_API_URL } from "../config";
-import { obterUserName } from "../usuario";
+import { cabecalhosAutenticados } from "../services/sessao";
 import { formatarPreco } from "../utils/formatar";
 
 function Carrinho(){
@@ -23,7 +23,7 @@ function Carrinho(){
     const navigate = useNavigate();
     const [compra, setCompra] = useState(false);
 
-    async function finalizarCompra() {
+    /*async function finalizarCompra() {
         
         if(produtosSelecionados.length === 0){
             toast.error("Selecione os itens que deseja comprar!");
@@ -74,6 +74,62 @@ function Carrinho(){
                     totalPrice: resultado.body.checkoutPayload.totalPrice
                  }});
         } catch (error) {
+            toast.error("Erro ao finalizar compra. Tente novamente");
+            setCompra(false);
+        } 
+    }*/
+       async function finalizarCompra() {
+        
+        if(produtosSelecionados.length === 0){
+            toast.error("Selecione os itens que deseja comprar!");
+            return;
+        }
+        setCompra(true);
+
+        try{
+            const headers = await cabecalhosAutenticados();
+
+            //ENVIA SÓ O QUE IDENTIFICA O ITEM, O SERVIDOR BUSCA O PREÇO E O TÍTULO NO CATÁLOGO
+            const salvar = await fetch(`${BASKET_API_URL}/basket`, {
+                method: "POST",
+                headers,
+                body: JSON.stringify({
+                    items: produtosSelecionados.map(({ id, tamanho, quantidade }) => ({
+                        id,
+                        tamanho,
+                        quantidade
+                    })),
+                }),
+            });
+
+            if(!salvar.ok){
+                throw new Error("Erro ao salvar o carrinho");
+            }
+
+            const checkout = await fetch(`${BASKET_API_URL}/basket/checkout`, {
+                method: "POST",
+                headers,
+                body: JSON.stringify({}),
+            });
+
+            if(!checkout.ok){
+                throw new Error("Erro ao finalizar a compra");
+            }
+            const resultado = await checkout.json();
+
+            setCarrinho(carrinho.filter(produto => !produto.selecionado));
+
+            navigate("/compra-realizada", { 
+                state: { 
+                    produtos: produtosSelecionados,
+                    totalPrice: resultado.body.checkoutPayload.totalPrice
+                 }});
+        } catch (error) {
+            if(error.message === "Sessão expirada"){
+                toast.error("Sua sessão expirou. Entre novamente.");
+                navigate("/login");
+                return;
+            }
             toast.error("Erro ao finalizar compra. Tente novamente");
             setCompra(false);
         } 

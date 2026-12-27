@@ -46,7 +46,7 @@ export async function entrar({ email, senha, lembrar }){
             return "";
         }
 
-        if(r.nextStep?.signInStep === "CONFIRM_SING_UP"){
+        if(r.nextStep?.signInStep === "CONFIRM_SIGN_UP"){
             return MSG_NAO_CONFIRMADO;
         }
         return "Etapa adicional de login necessária.";
@@ -109,7 +109,7 @@ export async function redefinirSenha({ email, codigo, novaSenha }) {
 
 export async function sair() {
     try {
-        await signOut();
+        await signOut({global: true});
         return "";
     } catch (err) {
         return mensagemDeErro(err);
