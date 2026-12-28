@@ -5,52 +5,69 @@ const { ddbClient } = require("../ddbClient");
 const { ebClient } = require("../ebClient");
 
 const TABLE = process.env.DYNAMODB_TABLE;
+const PRODUCT_TABLE = process.env.PRODUCT_TABLE;
+const PERMITIDAS = (process.env.ALLOWED_ORIGINS || "").split(",").filter(Boolean);
 
-const HEADERS = {
-    "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": "*",
-};
+const MAX_ITENS = 20;
+const MAX_QUANTIDADE = 10;
+
+//ERRO CAUSADO POR DADOS INVÁLIDOS DO CLIENTE (VIRA RESPOSTA 400)
+class ErroDeRequisicao extends Error {}
+
+//CORS: SÓ DEVOLVE A ORIGEM SE ELA ESTIVER NA LISTA DE PERMITIDAS
+function montarHeaders(event){
+    const origem = event.headers?.origin || event.headers?.Origin;
+    return {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": PERMITIDAS.includes(origem) ? origem : (PERMITIDAS[0] || ""),
+        "Vary": "Origin",
+    };
+}
+
+const resposta = (event, statusCode, corpo) => ({ statusCode, headers: montarHeaders(event), body: JSON.stringify(corpo) });
 
 exports.handler = async (event) => {
-    console.log("request:", JSON.stringify(event, undefined, 2));
+    //NÃO REGISTRA O EVENTO INTEIRO: ELE CONTÉM O TOKEN DE LOGIN
+    console.log("request:", event.httpMethod, event.path);
+
+    //QUEM ESTÁ LOGADO: VEM DO TOKEN VALIDADO PELO API GATEWAY, NÃO DO NAVEGADOR
+    const userName = event.requestContext?.authorizer?.claims?.sub;
+    if(!userName){
+        return resposta(event, 401, { message: "Não autorizado." });
+    }
 
     try{
         let body;
 
         switch (event.httpMethod){
             case "GET":
-                // GET /basket/{userName}
-                body = await getBasket(event.pathParameters.userName);
+                // GET /basket/{userName} (O {userName} DA URL É IGNORADO)
+                body = await getBasket(userName);
                 break;
             case "POST":
                 if(event.path === "/basket/checkout"){
                     // POST /basket/checkout
-                    body = await checkoutBasket(event);
+                    body = await checkoutBasket(userName);
                 }else{
                     // POST /basket
-                    body = await createBasket(event);
+                    body = await createBasket(event, userName);
                 }
                 break;
             case "DELETE":
                 // DELETE /basket/{userName}
-                body = await deleteBasket(event.pathParameters.userName);
+                body = await deleteBasket(userName);
                 break;
             default:
-                throw new Error(`Unsupported route: "${event.httpMethod}"`);
+                throw new ErroDeRequisicao(`Unsupported route: "${event.httpMethod}"`);
         }
 
-        return{
-            statusCode: 200,
-            headers: HEADERS,
-            body: JSON.stringify({ message: `Successfully finished operation: "${event.httpMethod}"`, body }),
-        };
+        return resposta(event, 200, { message: `Successfully finished operation: "${event.httpMethod}"`, body });
     }catch (err){
         console.error(err);
-        return{
-            statusCode: 500,
-            headers: HEADERS,
-            body: JSON.stringify({message: "Failed to perform operation."}),
-        };
+        if(err instanceof ErroDeRequisicao){
+            return resposta(event, 400, { message: err.message });
+        }
+        return resposta(event, 500, { message: "Failed to perform operation." });
     }
 };
 
@@ -62,14 +79,63 @@ async function getBasket(userName) {
     return Item ? unmarshall(Item): {};
 };
 
-async function createBasket(event) {
-    const requestBody = JSON.parse(event.body);
+//GRAVA O CARRINHO: O DONO VEM DO TOKEN E O PREÇO VEM DO CATÁLOGO
+async function createBasket(event, userName) {
+    let requestBody;
+    try{
+        requestBody = JSON.parse(event.body || "{}");
+    }catch{
+        throw new ErroDeRequisicao("Corpo inválido.");
+    }
+
+    const items = await precificar(requestBody.items);
     await ddbClient.send(new PutItemCommand({
         TableName: TABLE,
-        Item: marshall(requestBody || {}),
+        Item: marshall({ userName, items }, { removeUndefinedValues: true }),
     }));
-    return requestBody; 
+    return { userName, items };
 };
+
+//CONFERE CADA ITEM E TROCA TÍTULO E PREÇO PELOS VALORES REAIS DA TABELA DE PRODUTOS
+async function precificar(itens) {
+    if(!Array.isArray(itens) || itens.length === 0 || itens.length > MAX_ITENS){
+        throw new ErroDeRequisicao("Carrinho inválido.");
+    }
+
+    return Promise.all(itens.map(async (item) => {
+        const quantidade = Number(item?.quantidade);
+        if(!Number.isInteger(quantidade) || quantidade < 1 || quantidade > MAX_QUANTIDADE){
+            throw new ErroDeRequisicao("Quantidade inválida.");
+        }
+
+        const { Item } = await ddbClient.send(new GetItemCommand({
+            TableName: PRODUCT_TABLE,
+            Key: marshall({ id: String(item?.id) }),
+        }));
+        if(!Item) throw new ErroDeRequisicao("Produto inexistente.");
+
+        const produto = unmarshall(Item);
+        if(!Array.isArray(produto.tamanhos) || !produto.tamanhos.includes(item.tamanho)){
+            throw new ErroDeRequisicao("Tamanho indisponível.");
+        }
+        if((produto.quantidade?.[item.tamanho] ?? 0) < quantidade){
+            throw new ErroDeRequisicao("Estoque insuficiente.");
+        }
+        //SEM PREÇO VÁLIDO NO CATÁLOGO NÃO HÁ COMO VENDER (ERRO NOSSO, VIRA 500 COM O MOTIVO NO LOG)
+        if(typeof produto.preco !== "number"){
+            throw new Error(`Produto ${produto.id} sem preço válido no catálogo.`);
+        }
+
+        return {
+            id: produto.id,
+            titulo: produto.titulo ?? "",
+            cor: produto.cor ?? "",
+            preco: produto.preco,
+            tamanho: item.tamanho,
+            quantidade,
+        };
+    }));
+}
 
 async function deleteBasket(userName) {
     return ddbClient.send(new DeleteItemCommand({
@@ -78,37 +144,25 @@ async function deleteBasket(userName) {
     }));
 };
 
-async function checkoutBasket(event) {
-    const checkoutRequest = JSON.parse(event.body);
-
-    if(!checkoutRequest || !checkoutRequest.userName){
-        throw new Error(`userName should exist in checkoutRequest: "${JSON.stringify(checkoutRequest)}"`);
+//FINALIZA A COMPRA COM O CARRINHO QUE ESTÁ NO SERVIDOR (JÁ COM OS PREÇOS REAIS)
+async function checkoutBasket(userName) {
+    // 1. CARRINHO DO USUÁRIO LOGADO
+    const basket = await getBasket(userName);
+    if(!basket.items || basket.items.length === 0){
+        throw new ErroDeRequisicao("Carrinho vazio.");
     }
 
-    // 1. CARRINHO DO USUÁRIO
-    const basket = await getBasket(checkoutRequest.userName);
-
-    // 2. TOTAL + ITENS DENTRO DO PAYLOAD DO EVENTO
-    const checkoutPayload = prepareOrderPayload(checkoutRequest, basket);
+    // 2. TOTAL + ITENS DENTRO DO PAYLOAD DO EVENTO (SÓ DADOS DO SERVIDOR)
+    const totalPrice = Number(basket.items.reduce((soma, i) => soma + i.preco * i.quantidade, 0).toFixed(2));
+    const checkoutPayload = { userName, items: basket.items, totalPrice };
 
     // 3. PUBLICA O EVENTO CHECKOUTBASKET NO BARRAMENTO
     const published = await publishCheckoutBasketEvent(checkoutPayload);
 
     // 4. ESVAZIA O CARRINHO
-    await deleteBasket(checkoutRequest.userName);
+    await deleteBasket(userName);
 
     return {checkoutPayload, published};
-}
-
-function prepareOrderPayload(checkoutRequest, basket){
-    if(!basket || !basket.items){
-        throw new Error(`basket should exist in items: "${JSON.stringify(basket)}"`);
-    }
-
-    const totalPrice = basket.items.reduce((sum, item) => sum + Number(item.preco) * Number(item.quantidade || 1), 0);
-    checkoutRequest.totalPrice = totalPrice;
-    Object.assign(checkoutRequest, basket);
-    return checkoutRequest;
 }
 
 async function publishCheckoutBasketEvent(checkoutPayload) {

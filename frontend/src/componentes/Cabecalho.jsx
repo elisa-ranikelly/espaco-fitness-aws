@@ -1,5 +1,6 @@
 import { useContext, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import { FiShoppingBag, FiUser, FiLogOut, FiMenu, FiX } from "react-icons/fi";
 import CarrinhoContext from "../context/CarrinhoContext";
 import "../estilos/cabecalho.css";
@@ -9,6 +10,7 @@ function Cabecalho(){
     const { carrinho } = useContext(CarrinhoContext);
     const [menuAberto, setMenuAberto] = useState(false);
     const {usuario, sair } = useAuth();
+    const navigate = useNavigate();
 
     const totalItensCarrinho = carrinho.reduce((total, produto) => total + produto.quantidade, 0);
     const fecharMenu = () => {
