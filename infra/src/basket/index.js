@@ -27,12 +27,13 @@ function montarHeaders(event){
 const resposta = (event, statusCode, corpo) => ({ statusCode, headers: montarHeaders(event), body: JSON.stringify(corpo) });
 
 exports.handler = async (event) => {
+    //NÃO REGISTRA O EVENTO INTEIRO: ELE CONTÉM O TOKEN DE LOGIN
     console.log("request:", event.httpMethod, event.path);
 
-    //QUEM ESTÁ LOGADO VEM DO TOKEN VALIDADO PELO API GATEWAY, NÃO DO NAVEGADOR
+    //QUEM ESTÁ LOGADO: VEM DO TOKEN VALIDADO PELO API GATEWAY, NÃO DO NAVEGADOR
     const userName = event.requestContext?.authorizer?.claims?.sub;
     if(!userName){
-        return resposta(event, 401, {message: "Não autorizado."});
+        return resposta(event, 401, { message: "Não autorizado." });
     }
 
     try{
@@ -40,38 +41,33 @@ exports.handler = async (event) => {
 
         switch (event.httpMethod){
             case "GET":
-                // GET /basket/{userName}
-                body = await getBasket(event.pathParameters.userName);
+                // GET /basket/{userName} (O {userName} DA URL É IGNORADO)
+                body = await getBasket(userName);
                 break;
             case "POST":
                 if(event.path === "/basket/checkout"){
                     // POST /basket/checkout
-                    body = await checkoutBasket(event);
+                    body = await checkoutBasket(userName);
                 }else{
                     // POST /basket
-                    body = await createBasket(event);
+                    body = await createBasket(event, userName);
                 }
                 break;
             case "DELETE":
                 // DELETE /basket/{userName}
-                body = await deleteBasket(event.pathParameters.userName);
+                body = await deleteBasket(userName);
                 break;
             default:
-                throw new Error(`Unsupported route: "${event.httpMethod}"`);
+                throw new ErroDeRequisicao(`Unsupported route: "${event.httpMethod}"`);
         }
 
-        return{
-            statusCode: 200,
-            headers: HEADERS,
-            body: JSON.stringify({ message: `Successfully finished operation: "${event.httpMethod}"`, body }),
-        };
+        return resposta(event, 200, { message: `Successfully finished operation: "${event.httpMethod}"`, body });
     }catch (err){
         console.error(err);
-        return{
-            statusCode: 500,
-            headers: HEADERS,
-            body: JSON.stringify({message: "Failed to perform operation."}),
-        };
+        if(err instanceof ErroDeRequisicao){
+            return resposta(event, 400, { message: err.message });
+        }
+        return resposta(event, 500, { message: "Failed to perform operation." });
     }
 };
 
@@ -83,6 +79,7 @@ async function getBasket(userName) {
     return Item ? unmarshall(Item): {};
 };
 
+//GRAVA O CARRINHO: O DONO VEM DO TOKEN E O PREÇO VEM DO CATÁLOGO
 async function createBasket(event, userName) {
     let requestBody;
     try{
@@ -94,9 +91,9 @@ async function createBasket(event, userName) {
     const items = await precificar(requestBody.items);
     await ddbClient.send(new PutItemCommand({
         TableName: TABLE,
-        Item: marshall({userName, items}),
+        Item: marshall({ userName, items }, { removeUndefinedValues: true }),
     }));
-    return {userName, items}; 
+    return { userName, items };
 };
 
 //CONFERE CADA ITEM E TROCA TÍTULO E PREÇO PELOS VALORES REAIS DA TABELA DE PRODUTOS
@@ -124,11 +121,15 @@ async function precificar(itens) {
         if((produto.quantidade?.[item.tamanho] ?? 0) < quantidade){
             throw new ErroDeRequisicao("Estoque insuficiente.");
         }
+        //SEM PREÇO VÁLIDO NO CATÁLOGO NÃO HÁ COMO VENDER (ERRO NOSSO, VIRA 500 COM O MOTIVO NO LOG)
+        if(typeof produto.preco !== "number"){
+            throw new Error(`Produto ${produto.id} sem preço válido no catálogo.`);
+        }
 
         return {
             id: produto.id,
-            titulo: produto.titulo,
-            cor: produto.cor,
+            titulo: produto.titulo ?? "",
+            cor: produto.cor ?? "",
             preco: produto.preco,
             tamanho: item.tamanho,
             quantidade,
@@ -143,6 +144,7 @@ async function deleteBasket(userName) {
     }));
 };
 
+//FINALIZA A COMPRA COM O CARRINHO QUE ESTÁ NO SERVIDOR (JÁ COM OS PREÇOS REAIS)
 async function checkoutBasket(userName) {
     // 1. CARRINHO DO USUÁRIO LOGADO
     const basket = await getBasket(userName);
@@ -161,17 +163,6 @@ async function checkoutBasket(userName) {
     await deleteBasket(userName);
 
     return {checkoutPayload, published};
-}
-
-function prepareOrderPayload(checkoutRequest, basket){
-    if(!basket || !basket.items){
-        throw new Error(`basket should exist in items: "${JSON.stringify(basket)}"`);
-    }
-
-    const totalPrice = basket.items.reduce((sum, item) => sum + Number(item.preco) * Number(item.quantidade || 1), 0);
-    checkoutRequest.totalPrice = totalPrice;
-    Object.assign(checkoutRequest, basket);
-    return checkoutRequest;
 }
 
 async function publishCheckoutBasketEvent(checkoutPayload) {
