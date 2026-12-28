@@ -1,5 +1,5 @@
 import { CfnOutput } from "aws-cdk-lib";
-import { AuthorizationType, CognitoUserPoolsAuthorizer, Cors, LambdaRestApi, ResponseType } from "aws-cdk-lib/aws-apigateway";
+import { AuthorizationType, CognitoUserPoolsAuthorizer, Cors, LambdaRestApi, ResponseType, LambdaIntegration, } from "aws-cdk-lib/aws-apigateway";
 import { UserPool } from "aws-cdk-lib/aws-cognito";
 import { IFunction } from "aws-cdk-lib/aws-lambda";
 import { Construct } from "constructs";
@@ -7,6 +7,7 @@ import { Construct } from "constructs";
 interface EspacoFitnessApiGatewayProps{
     productMicroservice: IFunction;
     basketMicroservice: IFunction;
+    orderApiMicroservice: IFunction;
     userPoolId: string;
     allowedOrigins: string[];
 };
@@ -16,12 +17,13 @@ export class EspacoFitnessApiGateway extends Construct{
         super(scope, id);
 
         this.createProductApi(props.productMicroservice);
-        this.createBasketApi(props.basketMicroservice, props.userPoolId, props.allowedOrigins);
+        this.createBasketApi(props.basketMicroservice, props.orderApiMicroservice, props.userPoolId, props.allowedOrigins);
     };
 
     private createProductApi(productMicroservice: IFunction){
         const apigtw = new LambdaRestApi(this, "productApi", {
             restApiName: "Product Service",
+            deployOptions: {throttlingRateLimit: 20, throttlingBurstLimit: 40},
             handler: productMicroservice,
             proxy: false,
         });
@@ -35,13 +37,14 @@ export class EspacoFitnessApiGateway extends Construct{
         new CfnOutput(this, "ProductApiUrl", {value: apigtw.url});
     };
 
-        private createBasketApi(basketMicroservice: IFunction, userPoolId: string, allowedOrigins: string[]){
+        private createBasketApi(basketMicroservice: IFunction, orderApiMicroservice: IFunction, userPoolId: string, allowedOrigins: string[]){
         const apigtw = new LambdaRestApi(this, "basketApi", {
             restApiName: "Basket Service",
+            deployOptions: {throttlingRateLimit: 10, throttlingBurstLimit: 20},
             handler: basketMicroservice,
             proxy: false,
             defaultCorsPreflightOptions: {
-                allowOrigins: allowedOrigins,          // SÓ O SITE (E O LOCALHOST PARA TESTES)
+                allowOrigins: allowedOrigins,         
                 allowMethods: Cors.ALL_METHODS,
             },
         });
@@ -61,9 +64,9 @@ export class EspacoFitnessApiGateway extends Construct{
             responseHeaders: { "Access-Control-Allow-Origin": `'${allowedOrigins[0]}'` },
         });
 
-                apigtw.addGatewayResponse("BasketDefault4xx", {
-            type: ResponseType.DEFAULT_4XX,
-            responseHeaders: { "Access-Control-Allow-Origin": `'${allowedOrigins[0]}'` },
+        apigtw.addGatewayResponse("BasketDefault4xx", {
+        type: ResponseType.DEFAULT_4XX,
+        responseHeaders: { "Access-Control-Allow-Origin": `'${allowedOrigins[0]}'` },
         });
         apigtw.addGatewayResponse("BasketDefault5xx", {
             type: ResponseType.DEFAULT_5XX,
@@ -84,6 +87,7 @@ export class EspacoFitnessApiGateway extends Construct{
         // FINALIZA A COMPRA
         checkout.addMethod("POST", undefined, auth);
 
+        apigtw.root.addResource("order").addMethod("GET", new LambdaIntegration(orderApiMicroservice), auth);
         new CfnOutput(this, "BasketApiUrl", {value: apigtw.url});
     }
 }

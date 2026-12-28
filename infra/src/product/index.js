@@ -10,7 +10,7 @@ const HEADERS = {
 };
 
 exports.handler = async (event) => {
-    console.log("request:", JSON.stringify(event, undefined, 2));
+    console.log("request:", event.httpMethod, event.path);
 
     try{
         let body;

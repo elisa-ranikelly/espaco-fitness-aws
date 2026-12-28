@@ -7,7 +7,7 @@ import { FiCheckCircle } from "react-icons/fi";
 function CompraRealizada(){
 
     const location = useLocation();
-    const {produtosSelecionados = [], totalPrice} = location.state || {};
+    const {produtos: produtosSelecionados = [], totalPrice} = location.state || {};
 
     return(
         <div className="compra-finalizada-container">

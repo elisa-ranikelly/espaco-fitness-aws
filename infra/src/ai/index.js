@@ -10,8 +10,13 @@ const responder = (statusCode, corpo) => ({statusCode, headers, body: JSON.strin
 
 exports.handler = async(event) => {
     try{
-        const dados = JSON.parse(event.body || "{}");
-        const texto = String(dados.texto || "").trim();
+        let dados;
+        try{
+            dados = JSON.parse(event.body || "{}");
+        }catch{
+            return responder(400, {message: "Corpo inválido."});
+        }
+        const texto = String(dados?.texto || "").trim();
 
         if(!texto || texto.length > 500){
             return responder(400, {message: "Texto inválido."});
