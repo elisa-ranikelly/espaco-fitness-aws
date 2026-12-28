@@ -14,7 +14,9 @@ export class InfraStack extends cdk.Stack {
      //DOMÍNIOS QUE PODEM CHAMAR A API DO CARRINHO E O USER POOL DO COGNITO
     const allowedOrigins = [process.env.SITE_ORIGIN ?? "https://d38rfawutmimgp.cloudfront.net", "http://localhost:5173"];
     const userPoolId = process.env.COGNITO_USER_POOL_ID;
-    if(!userPoolId) throw new Error("Defina COGNITO_USER_POOL_ID antes de rodar o cdk.");
+     if(!userPoolId || !/^[a-z]{2}-[a-z]+-\d_[A-Za-z0-9]+$/.test(userPoolId)){
+        throw new Error("COGNITO_USER_POOL_ID inválido. Use o ID real, no formato us-east-1_xxxxxxxxx.");
+    }
 
     // CRIAÇÃO DO BANCO DE DADOS (DYNAMODB)
     const database = new EspacoFitnessDatabase(this, "DataBase");

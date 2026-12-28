@@ -61,6 +61,15 @@ export class EspacoFitnessApiGateway extends Construct{
             responseHeaders: { "Access-Control-Allow-Origin": `'${allowedOrigins[0]}'` },
         });
 
+                apigtw.addGatewayResponse("BasketDefault4xx", {
+            type: ResponseType.DEFAULT_4XX,
+            responseHeaders: { "Access-Control-Allow-Origin": `'${allowedOrigins[0]}'` },
+        });
+        apigtw.addGatewayResponse("BasketDefault5xx", {
+            type: ResponseType.DEFAULT_5XX,
+            responseHeaders: { "Access-Control-Allow-Origin": `'${allowedOrigins[0]}'` },
+        });
+
         const basket = apigtw.root.addResource("basket");
         // SALVA O CARRINHO
         basket.addMethod("POST", undefined, auth);
