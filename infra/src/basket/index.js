@@ -3,6 +3,7 @@ const { PutEventsCommand } = require("@aws-sdk/client-eventbridge");
 const { marshall, unmarshall } = require("@aws-sdk/util-dynamodb");
 const { ddbClient } = require("../ddbClient");
 const { ebClient } = require("../ebClient");
+const { randomUUID } = require("node:crypto");
 
 const TABLE = process.env.DYNAMODB_TABLE;
 const PRODUCT_TABLE = process.env.PRODUCT_TABLE;
@@ -88,7 +89,7 @@ async function createBasket(event, userName) {
         throw new ErroDeRequisicao("Corpo inválido.");
     }
 
-    const items = await precificar(requestBody.items);
+    const items = await precificar(requestBody?.items);
     await ddbClient.send(new PutItemCommand({
         TableName: TABLE,
         Item: marshall({ userName, items }, { removeUndefinedValues: true }),
@@ -102,15 +103,27 @@ async function precificar(itens) {
         throw new ErroDeRequisicao("Carrinho inválido.");
     }
 
-    return Promise.all(itens.map(async (item) => {
+    //JUNTA LINHAS REPETIDAS (MESMO PRODUTO E TAMANHO) ANTES DE VALIDAR
+    const linhas = new Map();
+    for(const item of itens){
         const quantidade = Number(item?.quantidade);
-        if(!Number.isInteger(quantidade) || quantidade < 1 || quantidade > MAX_QUANTIDADE){
+        if(!item?.id || !item?.tamanho || !Number.isInteger(quantidade) || quantidade < 1){
+            throw new ErroDeRequisicao("Item inválido.");
+        }
+        const chave = `${item.id}#${item.tamanho}`;
+        const total = (linhas.get(chave)?.quantidade ?? 0) + quantidade;
+        if(total > MAX_QUANTIDADE){
             throw new ErroDeRequisicao("Quantidade inválida.");
         }
+        linhas.set(chave, { id: String(item.id), tamanho: item.tamanho, quantidade: total });
+    }
+
+    return Promise.all([...linhas.values()].map(async (item) => {
+        const { quantidade } = item;
 
         const { Item } = await ddbClient.send(new GetItemCommand({
             TableName: PRODUCT_TABLE,
-            Key: marshall({ id: String(item?.id) }),
+            Key: marshall({ id: item.id }),
         }));
         if(!Item) throw new ErroDeRequisicao("Produto inexistente.");
 
@@ -154,7 +167,13 @@ async function checkoutBasket(userName) {
 
     // 2. TOTAL + ITENS DENTRO DO PAYLOAD DO EVENTO (SÓ DADOS DO SERVIDOR)
     const totalPrice = Number(basket.items.reduce((soma, i) => soma + i.preco * i.quantidade, 0).toFixed(2));
-    const checkoutPayload = { userName, items: basket.items, totalPrice };
+    const checkoutPayload = {
+        pedidoId: randomUUID(),
+        orderDate: new Date().toISOString(),
+        userName,
+        items: basket.items,
+        totalPrice,
+    };
 
     // 3. PUBLICA O EVENTO CHECKOUTBASKET NO BARRAMENTO
     const published = await publishCheckoutBasketEvent(checkoutPayload);

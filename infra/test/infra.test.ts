@@ -1,17 +1,18 @@
-// import * as cdk from 'aws-cdk-lib/core';
-// import { Template } from 'aws-cdk-lib/assertions';
-// import * as Infra from '../lib/infra-stack';
+import * as cdk from 'aws-cdk-lib/core';
+import { Template } from 'aws-cdk-lib/assertions';
+import { InfraStack } from '../lib/infra-stack';
 
-// example test. To run these tests, uncomment this file along with the
-// example resource in lib/infra-stack.ts
-test('SQS Queue Created', () => {
-//   const app = new cdk.App();
-//     // WHEN
-//   const stack = new Infra.InfraStack(app, 'MyTestStack');
-//     // THEN
-//   const template = Template.fromStack(stack);
+test('infra tem rota de pedido, throttling, alarme e budget', () => {
+  process.env.COGNITO_USER_POOL_ID = 'us-east-1_teste123';
+  process.env.ALERT_EMAIL = 'teste@example.com';
+  //NÃO EMPACOTA AS LAMBDAS DURANTE O TESTE
+  const app = new cdk.App({ context: { 'aws:cdk:bundling-stacks': [] } });
+  const template = Template.fromStack(new InfraStack(app, 'Teste'));
 
-//   template.hasResourceProperties('AWS::SQS::Queue', {
-//     VisibilityTimeout: 300
-//   });
+  template.resourceCountIs('AWS::CloudWatch::Alarm', 1);
+  template.resourceCountIs('AWS::Budgets::Budget', 1);
+  template.hasResourceProperties('AWS::ApiGateway::Resource', { PathPart: 'order' });
+  template.hasResourceProperties('AWS::ApiGateway::Stage', {
+    MethodSettings: [{ ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 }],
+  });
 });
